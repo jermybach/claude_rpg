@@ -38,3 +38,25 @@ public:
 private:
     void* m_hSem = nullptr;
 };
+
+class Mutex {
+public:
+    Mutex();
+    ~Mutex();
+    SDLRPG_NO_COPY(Mutex);
+    void Lock();
+    void Unlock();
+
+private:
+    alignas(8) u8 m_storage[40];   // CRITICAL_SECTION lives here (size checked in .cpp)
+};
+
+class ScopedLock {
+public:
+    explicit ScopedLock(Mutex& mutex) : m_mutex(mutex) { m_mutex.Lock(); }
+    ~ScopedLock() { m_mutex.Unlock(); }
+    SDLRPG_NO_COPY(ScopedLock);
+
+private:
+    Mutex& m_mutex;
+};

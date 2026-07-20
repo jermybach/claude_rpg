@@ -414,7 +414,7 @@ void D3D11Device::DrawPackets(const RenderFrame& frame)
             ? m_textures[packet.ahTextures[0].v - 1] : nullptr;
         m_pCtx->PSSetShaderResources(0, 1, &pSrv);
 
-        m_pCtx->DrawIndexed(packet.cIndices, 0, 0);
+        m_pCtx->DrawIndexed(packet.cIndices, packet.iFirstIndex, 0);
     }
 }
 

@@ -42,6 +42,7 @@ struct PipelineDesc {
 struct DrawPacket {
     PipelineHandle hPipeline;
     BufferHandle   hVb, hIb;
+    u32            iFirstIndex = 0;   // submesh range start
     u32            cIndices = 0;
     TextureHandle  ahTextures[4];
     Mat44          xformWorld;

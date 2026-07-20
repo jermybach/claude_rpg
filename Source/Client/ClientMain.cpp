@@ -3,6 +3,8 @@
 #include "Core/Containers/TAtomic.h"
 #include "Core/Platform/FileSystem.h"
 #include "Core/Platform/Time.h"
+#include "Engine/Assets/Assets.h"
+#include "Engine/Audio/Audio.h"
 #include "Engine/Console/Console.h"
 #include "Engine/Data/ModDB.h"
 #include "Engine/Input/Input.h"
@@ -78,6 +80,39 @@ static TextureHandle MakeCheckerTexture(IRenderDevice* pDevice, u32 rgbaA, u32 r
     return pDevice->CreateTexture({ kcx, kcx, 1 }, pixels.Data());
 }
 
+// Free-fly debug camera (docs/06 D6). The real player controller lands at D10.
+struct FlyCamera {
+    Vec3 pos{ 10.0f, 4.5f, 14.0f };
+    f32  radYaw = 0.6f;        // facing scene center from the +X/+Z corner
+    f32  radPitch = -0.22f;
+
+    Vec3 Forward() const
+    {
+        f32 cp = cosf(radPitch);
+        return { -sinf(radYaw) * cp, sinf(radPitch), -cosf(radYaw) * cp };
+    }
+
+    void Update(InputSystem& input, f32 dt, bool bLook)
+    {
+        if (bLook) {
+            Vec2 d = input.MouseDelta();
+            radYaw -= d.x * 0.0032f;
+            radPitch = Clamp(radPitch - d.y * 0.0032f, -1.5f, 1.5f);
+        }
+        Vec3 fwd = Forward();
+        Vec3 right = fwd.Cross({ 0, 1, 0 }).Normalized();
+        Vec3 move{};
+        if (input.IsKeyDown(SDL_SCANCODE_W)) move = move + fwd;
+        if (input.IsKeyDown(SDL_SCANCODE_S)) move = move - fwd;
+        if (input.IsKeyDown(SDL_SCANCODE_D)) move = move + right;
+        if (input.IsKeyDown(SDL_SCANCODE_A)) move = move - right;
+        if (input.IsKeyDown(SDL_SCANCODE_SPACE) || input.IsKeyDown(SDL_SCANCODE_E)) move.y += 1;
+        if (input.IsKeyDown(SDL_SCANCODE_LCTRL) || input.IsKeyDown(SDL_SCANCODE_Q)) move.y -= 1;
+        f32 fSpeed = input.IsKeyDown(SDL_SCANCODE_LSHIFT) ? 18.0f : 6.0f;
+        if (move.Length() > 0.01f) pos = pos + move.Normalized() * (fSpeed * dt);
+    }
+};
+
 int main(int argc, char** argv)
 {
     LOG_INFO(Core, "sdl_rpg client starting");
@@ -114,13 +149,15 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    // D5 scene setup: cook slang shaders, build cube + ground + checker textures.
-    // Falls back to the debug-line scene when cooking fails (renderer must not
-    // hard-require tooling to boot). GameState/assets replace all of this at D6.
+    // D6 boot: assets + audio come up, shaders cook, the test scene imports
+    // through the async AssetDB. GameState/loading screen replace WaitAll at D8.
+    AssetDB::Get().Init(RenderSystem::Get().Device());
+    Audio::Init();
     ShaderCook::CookAll("Shaders", "Data/Cooked/Shaders");
+
     PipelineHandle hPipe;
-    BufferHandle hCubeVb, hCubeIb, hGroundVb, hGroundIb;
-    TextureHandle hTexCube, hTexGround;
+    BufferHandle hCubeVb, hCubeIb;
+    TextureHandle hTexCube;
     u32 cCubeIndices = 0;
     {
         IRenderDevice* pDevice = RenderSystem::Get().Device();
@@ -141,25 +178,23 @@ int main(int argc, char** argv)
             cCubeIndices = indices.Count();
             hCubeVb = pDevice->CreateBuffer({ EBufferKind::Vertex, verts.Count() * u32(sizeof(MeshVert)), false }, verts.Data());
             hCubeIb = pDevice->CreateBuffer({ EBufferKind::Index, indices.Count() * u32(sizeof(u32)), false }, indices.Data());
-
-            const f32 kfExtent = 40.0f, kfTile = 20.0f;
-            MeshVert aGround[4] = {
-                { { -kfExtent, 0, -kfExtent }, { 0, 1, 0 }, { 0, 0 } },
-                { {  kfExtent, 0, -kfExtent }, { 0, 1, 0 }, { kfTile, 0 } },
-                { {  kfExtent, 0,  kfExtent }, { 0, 1, 0 }, { kfTile, kfTile } },
-                { { -kfExtent, 0,  kfExtent }, { 0, 1, 0 }, { 0, kfTile } },
-            };
-            u32 aGroundIdx[6] = { 0, 1, 2, 0, 2, 3 };
-            hGroundVb = pDevice->CreateBuffer({ EBufferKind::Vertex, sizeof(aGround), false }, aGround);
-            hGroundIb = pDevice->CreateBuffer({ EBufferKind::Index, sizeof(aGroundIdx), false }, aGroundIdx);
-
             hTexCube = MakeCheckerTexture(pDevice, RGBA(214, 138, 62), RGBA(64, 58, 52), 8);
-            hTexGround = MakeCheckerTexture(pDevice, RGBA(96, 102, 112), RGBA(74, 80, 90), 32);
         } else {
             LOG_ERROR(Render, "cooked shaders missing — mesh path disabled, debug lines only");
         }
     }
     const bool bMeshScene = hPipe.IsValid() && hTexCube.IsValid();
+
+    const MeshAsset* pScene = bMeshScene ? AssetDB::Get().LoadMesh("SourceAssets/Meshes/test_scene.obj") : nullptr;
+    AssetDB::Get().WaitAll();
+    if (pScene && pScene->State() != EAssetState::Ready) {
+        LOG_ERROR(Assets, "test scene failed to import — flying an empty world");
+        pScene = nullptr;
+    }
+
+    FlyCamera camera;
+    bool bLookPrev = false;
+    f64 secPrev = Time::NowSeconds();
 
     InputSystem& input = InputSystem::Get();
     while (!g_bQuitRequested.Load()) {
@@ -186,36 +221,52 @@ int main(int argc, char** argv)
         }
 
         f64 secNow = Time::NowSeconds();
+        f32 dt = f32(secNow - secPrev);
+        secPrev = secNow;
         if (g_secQuitAt > 0 && secNow >= g_secQuitAt) g_bQuitRequested.Store(1);
 
-        // D5 scene: lit textured cube + fogged ground plane (HL2-ish look).
-        // GameState stack replaces this at D6.
+        // Fly camera: WASD + space/ctrl, shift = fast, hold RMB to look.
+        bool bLook = input.IsMouseDown(2);
+        if (bLook != bLookPrev) {
+            SDL_SetWindowRelativeMouseMode(pWindow, bLook);
+            bLookPrev = bLook;
+        }
+        camera.Update(input, dt, bLook);
+        if (input.WasMousePressed(0))
+            Audio::Play2D("SourceAssets/Audio/ui_click.wav");
+
+        // D6 scene: imported kitbash world + spinning landmark cube.
         RenderSystem& render = RenderSystem::Get();
-        Vec3 camEye{ 6.0f, 3.5f, 8.0f };
-        Mat44 matView = Mat44::LookAtRH(camEye, { 0, 0.8f, 0 }, { 0, 1, 0 });
-        Mat44 matProj = Mat44::PerspectiveFovRH(RadFromDeg(60), f32(cxWindow) / f32(cyWindow), 0.1f, 200.0f);
+        Mat44 matView = Mat44::LookAtRH(camera.pos, camera.pos + camera.Forward(), { 0, 1, 0 });
+        Mat44 matProj = Mat44::PerspectiveFovRH(RadFromDeg(70), f32(cxWindow) / f32(cyWindow), 0.1f, 300.0f);
         render.BeginFrame(matView, matProj, cxWindow, cyWindow);
-        render.SetFrameEnv(camEye,
+        render.SetFrameEnv(camera.pos,
                            { g_cvFogR.GetFloat(), g_cvFogG.GetFloat(), g_cvFogB.GetFloat() },
                            g_cvFogDensity.GetFloat());
-        render.AddAxes({ 0, 0.01f, 0 }, 1.5f);
+        render.AddAxes({ 0, 0.02f, 0 }, 1.5f);
 
         Transform xformCube;
-        xformCube.pos = { 0, 1.2f, 0 };
+        xformCube.pos = { 0, 3.2f, 0 };
         xformCube.rot = Quat::FromAxisAngle({ 0, 1, 0 }, f32(secNow) * 0.9f)
                       * Quat::FromAxisAngle({ 1, 0, 0 }, f32(secNow) * 0.35f);
         xformCube.scale = 0.8f;
 
+        if (pScene) {
+            for (u32 i = 0; i < pScene->subMeshes.Count(); ++i) {
+                const MeshAsset::SubMesh& sub = pScene->subMeshes[i];
+                DrawPacket packet;
+                packet.hPipeline = hPipe;
+                packet.hVb = pScene->hVb;
+                packet.hIb = pScene->hIb;
+                packet.iFirstIndex = sub.iFirstIndex;
+                packet.cIndices = sub.cIndices;
+                packet.ahTextures[0] = (sub.pTexture && sub.pTexture->State() == EAssetState::Ready)
+                    ? sub.pTexture->hTexture : AssetDB::Get().Placeholder();
+                packet.xformWorld = Mat44{};
+                render.AddMesh(packet);
+            }
+        }
         if (bMeshScene) {
-            DrawPacket ground;
-            ground.hPipeline = hPipe;
-            ground.hVb = hGroundVb;
-            ground.hIb = hGroundIb;
-            ground.cIndices = 6;
-            ground.ahTextures[0] = hTexGround;
-            ground.xformWorld = Mat44{};
-            render.AddMesh(ground);
-
             DrawPacket cube;
             cube.hPipeline = hPipe;
             cube.hVb = hCubeVb;
@@ -231,6 +282,8 @@ int main(int argc, char** argv)
         render.EndFrame();      // vsync present paces the loop
     }
 
+    AssetDB::Get().Shutdown();
+    Audio::Shutdown();
     RenderSystem::Get().Shutdown();
     SDL_DestroyWindow(pWindow);
     SDL_Quit();

@@ -64,6 +64,16 @@ void Semaphore::Acquire() { WaitForSingleObject(static_cast<HANDLE>(m_hSem), INF
 
 void Semaphore::Release(u32 c) { ReleaseSemaphore(static_cast<HANDLE>(m_hSem), LONG(c), nullptr); }
 
+Mutex::Mutex()
+{
+    static_assert(sizeof(CRITICAL_SECTION) <= sizeof(m_storage), "grow Mutex::m_storage");
+    InitializeCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_storage));
+}
+
+Mutex::~Mutex() { DeleteCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_storage)); }
+void Mutex::Lock() { EnterCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_storage)); }
+void Mutex::Unlock() { LeaveCriticalSection(reinterpret_cast<CRITICAL_SECTION*>(m_storage)); }
+
 #else
 #error "Threading: pthread implementation pending (Linux-aware, not Linux-ready — docs/01 A9)"
 #endif

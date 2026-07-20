@@ -13,8 +13,7 @@
 //  - [ ]   sampling on worker jobs; skip offscreen actors (tick lists)
 
 struct AnimPart {
-    THandle<struct Skeleton> hSkeleton;
-    THandle<struct AnimClip> hClipIdle, hClipWalk, hClipRun;
+    // TODO(D13): skeleton/clip AssetDB handles + ozz runtime contexts behind
+    // a void* impl; 1D locomotion blend driven by actor speed.
     f32 pctLocomotion = 0;     // 0=idle .. 1=run, from actor speed
-    // TODO(D13): ozz runtime contexts behind void* impl
 };

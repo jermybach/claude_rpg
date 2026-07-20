@@ -16,7 +16,7 @@ option(SDLRPG_WITH_BOX3D    "Build Box3D physics (enable in Week 2, D9)"       O
 option(SDLRPG_WITH_OZZ      "Build ozz-animation (enable in Week 3, D13)"      OFF)
 option(SDLRPG_WITH_RECAST   "Build Recast/Detour (enable in Week 3, D14)"      OFF)
 option(SDLRPG_WITH_IMGUI    "Build Dear ImGui (Editor, Week 4, D20)"           OFF)
-option(SDLRPG_WITH_ASSIMP   "Build Assimp import (Editor/cook, Week 1, D6)"    OFF)
+option(SDLRPG_WITH_ASSIMP   "Build Assimp import (Editor/cook, Week 1, D6)"    ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(CompilerFlags)
@@ -55,6 +55,13 @@ if(SDLRPG_WITH_SDL)
 endif()
 if(WIN32)
     target_link_libraries(Engine PRIVATE d3d11 dxgi d3dcompiler)
+endif()
+if(SDLRPG_WITH_ASSIMP)
+    # TODO(D20): move import TUs into the EngineEditor variant; runtime then
+    # loads cooked .mbin only (docs/03 §3). Until the editor exists, the
+    # "editor-less CLI cook" path lives in the runtime engine by design.
+    target_link_libraries(Engine PRIVATE assimp::assimp)
+    target_compile_definitions(Engine PRIVATE SDLRPG_HAS_ASSIMP=1)
 endif()
 if(SDLRPG_WITH_BOX3D)
     target_link_libraries(Engine PRIVATE box3d)   # b3* types must never leak past Engine/Physics
