@@ -23,11 +23,21 @@ include(CompilerFlags)
 include(Deps)
 
 # ---------------------------------------------------------------------------
+# yyjson — vendored C JSON parser (MIT, pinned 0.10.0). Compiled as its own
+# target so Core's strict warning flags don't apply to third-party code.
+# ---------------------------------------------------------------------------
+add_library(yyjson STATIC Source/Core/Json/yyjson/yyjson.c)
+target_compile_definitions(yyjson PRIVATE _CRT_SECURE_NO_WARNINGS)
+
+# ---------------------------------------------------------------------------
 # Core — no in-repo dependencies. Win32 usage confined to Source/Core/Platform.
+# yyjson is wrapped inside Core/Json (never visible in public headers).
 # ---------------------------------------------------------------------------
 file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS Source/Core/*.cpp Source/Core/*.h)
+list(FILTER CORE_SOURCES EXCLUDE REGEX "yyjson/yyjson\\.c$")
 add_library(Core STATIC ${CORE_SOURCES})
 target_include_directories(Core PUBLIC Source)
+target_link_libraries(Core PRIVATE yyjson)
 sdlrpg_apply_flags(Core)
 
 # ---------------------------------------------------------------------------
@@ -84,7 +94,11 @@ sdlrpg_apply_flags(Editor)
 file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS Source/Tests/*.cpp Source/Tests/*.h)
 add_executable(CoreTests ${TEST_SOURCES})
 target_link_libraries(CoreTests PRIVATE Engine)
+# Tests locate the checked-in Data/ fixture regardless of working directory.
+target_compile_definitions(CoreTests PRIVATE SDLRPG_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 sdlrpg_apply_flags(CoreTests)
+
+set_target_properties(Client Editor PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
 
 enable_testing()
 add_test(NAME CoreTests COMMAND CoreTests)

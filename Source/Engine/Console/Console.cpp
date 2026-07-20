@@ -1,6 +1,7 @@
 #include "Engine/Console/Console.h"
 #include "Core/Debug/Log.h"
 #include "Core/Containers/TArray.h"
+#include "Core/Platform/FileSystem.h"
 #include <cstdlib>
 #include <cstdio>
 
@@ -122,7 +123,48 @@ void Console::PrintHelp()
         LOG_INFO(Console, "  %-24s = %-10s %s", p->SzName(), p->ToString().CStr(), p->SzHelp());
 }
 
+bool Console::ExecFile(StringView svPath)
+{
+    String strText;
+    if (!FileSys::ReadAllText(svPath, strText)) return false;
+
+    StringView svText = strText.View();
+    u32 iLineStart = 0;
+    for (u32 i = 0; i <= svText.Length(); ++i) {
+        if (i == svText.Length() || svText[i] == '\n') {
+            u32 cch = i - iLineStart;
+            while (cch > 0 && (svText[iLineStart + cch - 1] == '\r')) --cch;
+            StringView svLine = svText.Sub(iLineStart, cch);
+            bool bComment = svLine.IsEmpty() || svLine[0] == '#' ||
+                            (svLine.Length() >= 2 && svLine[0] == '/' && svLine[1] == '/');
+            if (!bComment) Exec(svLine);
+            iLineStart = i + 1;
+        }
+    }
+    return true;
+}
+
+bool Console::SaveArchive(StringView svPath)
+{
+    String strOut("# generated - archive cvars, executed at startup\n");
+    for (ConVar* p = VarListHead(); p; p = p->m_pNextRegistered) {
+        if (!(p->Flags() & kConFlagArchive)) continue;
+        strOut.Append(p->SzName());
+        strOut.Append(" \"");
+        strOut.Append(p->ToString().View());
+        strOut.Append("\"\n");
+    }
+    return FileSys::WriteAllText(svPath, strOut.View());
+}
+
 CONCOMMAND(Cmd_Help, "help", "List all console variables and commands")
 {
     Console::PrintHelp();
+}
+
+CONCOMMAND(Cmd_Exec, "exec", "Execute a config file: exec <path>")
+{
+    if (args.Count() < 1) { LOG_WARN(Console, "usage: exec <path>"); return; }
+    if (!Console::ExecFile(args[0]))
+        LOG_WARN(Console, "exec: cannot read %.*s", int(args[0].Length()), args[0].Data());
 }

@@ -4,32 +4,32 @@
 #include "Core/String/String.h"
 #include "Core/Containers/TArray.h"
 
-// Remappable action input, Enhanced-Input-lite (docs/03 §12). Contexts stack;
-// topmost context consuming an event stops propagation (Console > Menu >
-// Dialogue > Gameplay). Bindings come from Data/Base/input.json overlaid by
-// user_input.json (same last-write-wins idea as records).
+// Remappable action input, Enhanced-Input-lite (docs/03 §12). Two layers:
+//   RAW   — scancode/button/mouse state fed by the platform loop (D3, done).
+//   ACTION— named actions resolved through a stack of contexts; topmost
+//           consuming context stops propagation (Console > Menu > Dialogue >
+//           Gameplay). Bindings from Data/Base/input.json overlaid by
+//           user_input.json (same last-write-wins idea as records).
+//
+// Scancodes are SDL scancode values passed as plain u32 — SDL headers never
+// appear here (the client loop is the only SDL-facing code).
 //
 // TODO ROADMAP (Input):
-//  - [D3]  SDL event pump -> raw key/mouse state; quit/resize routing
-//  - [D6]  action resolution + context stack + JSON bindings; fly camera uses it
+//  - [D3]  raw state: key/mouse edges + deltas                       (done)
+//  - [D6]  action resolution + context stack + JSON bindings; fly camera
 //  - [D17] hotkeys 1-9 as actions bound to inventory slots
 //  - [ ]   gamepad device layer (design supports it; slice is kb/m only)
 //  - [ ]   rebind UI (post-slice; remap via JSON/console until then)
 
-enum class EActionTrigger : u8 { Pressed, Released, Held, Axis1D, Axis2D };
+inline constexpr u32 kcScancodes = 512;
+inline constexpr u32 kcMouseButtons = 5;
 
-struct InputAction {
-    Name name;                 // "Fire", "Move", "Interact"
-    EActionTrigger eTrigger = EActionTrigger::Pressed;
-    bool bTriggered = false;   // edge for Pressed/Released, level for Held
-    f32  fValue = 0;
-    Vec2 v2Value;
-};
+enum class EActionTrigger : u8 { Pressed, Released, Held, Axis1D, Axis2D };
 
 struct InputBinding {
     Name actionName;
-    u32  scancode = 0;         // SDL scancode or mouse button id (wrapped)
-    f32  fScale = 1.0f;        // axis contribution (-1 for S in WS pair)
+    u32  scancode = 0;
+    f32  fScale = 1.0f;        // axis contribution (-1 for the S in a WS pair)
 };
 
 class InputContext {
@@ -41,8 +41,35 @@ public:
 
 class InputSystem {
 public:
-    // TODO(D3/D6): Pump(), PushContext/PopContext, WasTriggered(Name),
-    //              AxisValue(Name), LoadBindings(json)
+    static InputSystem& Get();
+
+    // -- platform loop feed (client owns the SDL event pump) --
+    void BeginFrame();                          // clears per-frame edges + deltas
+    void OnKey(u32 scancode, bool bDown);
+    void OnMouseButton(u32 iButton, bool bDown);
+    void OnMouseMotion(f32 dx, f32 dy);
+    void OnMouseWheel(f32 dy);
+
+    // -- raw queries --
+    bool IsKeyDown(u32 scancode) const      { return scancode < kcScancodes && m_abKeyDown[scancode]; }
+    bool WasKeyPressed(u32 scancode) const  { return scancode < kcScancodes && m_abKeyPressed[scancode]; }
+    bool WasKeyReleased(u32 scancode) const { return scancode < kcScancodes && m_abKeyReleased[scancode]; }
+    bool IsMouseDown(u32 iButton) const     { return iButton < kcMouseButtons && m_abMouseDown[iButton]; }
+    bool WasMousePressed(u32 iButton) const { return iButton < kcMouseButtons && m_abMousePressed[iButton]; }
+    Vec2 MouseDelta() const                 { return m_v2MouseDelta; }
+    f32  WheelDelta() const                 { return m_fWheelDelta; }
+
+    // -- action layer (TODO D6: resolves through m_contextStack) --
     bool WasTriggered(Name action) const;
-    TArray<InputContext> m_stack;
+    f32  AxisValue(Name action) const;
+
+private:
+    bool m_abKeyDown[kcScancodes] = {};
+    bool m_abKeyPressed[kcScancodes] = {};
+    bool m_abKeyReleased[kcScancodes] = {};
+    bool m_abMouseDown[kcMouseButtons] = {};
+    bool m_abMousePressed[kcMouseButtons] = {};
+    Vec2 m_v2MouseDelta;
+    f32  m_fWheelDelta = 0;
+    TArray<InputContext> m_contextStack;
 };
