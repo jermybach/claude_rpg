@@ -7,6 +7,7 @@
 #include "Engine/Actor/Actor.h"
 #include "Engine/Actor/ActorFactory.h"
 #include "Engine/Render/RenderDevice.h"
+#include "Engine/Save/Save.h"
 
 // Worldspaces + cell streaming (docs/03 §6). Exteriors are cell grids (cell
 // size from the Worldspace record); interiors are single-cell worldspaces.
@@ -48,6 +49,10 @@ public:
     TArray<Cell> m_cells;
     THashMap<CellCoord, u32> m_cellLookup;    // coord -> index into m_cells
     PhysicsWorld* m_pPhysics = nullptr;       // created on activation (D9)
+    // Persistent actors survive their cell unloading (quest NPCs, vendors —
+    // docs/03 §6). Parked here parts-intact but physicsless ("off" AI mode);
+    // reclaimed by home cell (Actor::iCell) on reload.
+    TArray<Actor*> m_persistent;
 
     Cell* FindCell(CellCoord coord);
     CellCoord CoordFromPos(Vec3 pos) const;
@@ -73,6 +78,7 @@ public:
     PhysicsWorld* ActivePhysics() { return m_pActive ? m_pActive->m_pPhysics : nullptr; }
 
     Worldspace* Active() { return m_pActive; }
+    WorldState& State() { return m_worldState; }
     u32 LoadedCellCount() const;
     u32 LoadedActorCount() const;
     u32 WorldspaceCount() const { return m_worldspaces.Count(); }
@@ -102,4 +108,6 @@ private:
     Name m_transitionCell;
     Vec3 m_transitionPos;
     f32  m_degTransitionYaw = 0;
+
+    WorldState m_worldState;                   // live diff layer; serialized at D12
 };

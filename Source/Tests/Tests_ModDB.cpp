@@ -10,8 +10,8 @@ TEST(ModDB_FixtureLayering)
     ModDB& db = ModDB::Get();
     CHECK(db.LoadAll(SDLRPG_SOURCE_DIR "/Data"));
 
-    // Base 5 + WorldTest 34 + DemoMod (1 override replaces, 1 new, 1 tombstone replaces)
-    CHECK(db.RecordCount() == 40);
+    // Base 5 + WorldTest 36 + DemoMod (1 override replaces, 1 new, 1 tombstone replaces)
+    CHECK(db.RecordCount() == 42);
     CHECK(db.ConflictCount() == 2);
     CHECK(db.Order().FileCount() == 3);
 

@@ -38,6 +38,7 @@ struct Actor {
     EActorKind eKind = EActorKind::Static;
     u32        flags = kActorFlagNone;
     Transform  xform;
+    Transform  xformBaseline;  // as-placed transform; unload diffs compare against this
     u32        iCell = kInvalidIndex32;
 
     RenderPart*    pRender = nullptr;

@@ -36,6 +36,8 @@ public:
 
     // Set when Update saw an interactable under the crosshair within reach.
     Actor* InteractTarget() const { return m_pInteractTarget; }
+    // Any actor under the crosshair within reach (usable or not) — debug tools.
+    Actor* LookTarget() const { return m_pLookTarget; }
 
 private:
     // ---- FEEL TWEAKABLES (docs/06 D10 feel-pass) ---------------------------
@@ -63,4 +65,5 @@ private:
     f32  m_fEyeHeight = kfEyeStand;
     bool m_bCrouched = false;
     Actor* m_pInteractTarget = nullptr;
+    Actor* m_pLookTarget = nullptr;
 };

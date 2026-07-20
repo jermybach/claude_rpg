@@ -8,6 +8,7 @@
 #include "Engine/Console/Console.h"
 #include "Engine/Data/ModDB.h"
 #include "Engine/Input/Input.h"
+#include "Engine/Actor/Parts.h"
 #include "Engine/Physics/Physics.h"
 #include "Engine/Render/RenderSystem.h"
 #include "Engine/Render/ShaderCook.h"
@@ -30,6 +31,7 @@
 
 static TAtomic<i32> g_bQuitRequested;
 static f64 g_secQuitAt = 0;    // smoke runs: quit_after <sec>
+static PlayerController* g_pPlayer = nullptr;   // console commands poke the player
 
 CONCOMMAND(Cmd_Quit, "quit", "Exit to desktop")
 {
@@ -47,6 +49,21 @@ CONVAR_FLOAT(g_cvFogR, "r_fog_r", 0.09f, kConFlagArchive, "Fog/clear color red (
 CONVAR_FLOAT(g_cvFogG, "r_fog_g", 0.105f, kConFlagArchive, "Fog/clear color green (0-1)");
 CONVAR_FLOAT(g_cvFogB, "r_fog_b", 0.13f, kConFlagArchive, "Fog/clear color blue (0-1)");
 CONVAR_INT(g_cvPhysDebug, "phys_debug", 0, kConFlagNone, "Draw collision wireframes");
+
+CONCOMMAND(Cmd_RefNudge, "ref.nudge", "Move the actor under the crosshair: ref.nudge <dx> <dy> <dz> (persistence demo)")
+{
+    if (!g_pPlayer || !g_pPlayer->LookTarget()) { LOG_WARN(Console, "no actor under crosshair"); return; }
+    if (args.Count() < 3) { LOG_WARN(Console, "usage: ref.nudge <dx> <dy> <dz>"); return; }
+    Actor* pActor = g_pPlayer->LookTarget();
+    Vec3 d{ f32(strtod(String(args[0]).CStr(), nullptr)),
+            f32(strtod(String(args[1]).CStr(), nullptr)),
+            f32(strtod(String(args[2]).CStr(), nullptr)) };
+    pActor->xform.pos = pActor->xform.pos + d;
+    if (pActor->pPhysics && WorldDB::Get().ActivePhysics())
+        WorldDB::Get().ActivePhysics()->SetBodyTransform(pActor->pPhysics->hBody, pActor->xform);
+    LOG_INFO(World, "nudged ref %llX to (%.2f %.2f %.2f) — leave the cell and return to see it persist",
+             pActor->idRef.v, pActor->xform.pos.x, pActor->xform.pos.y, pActor->xform.pos.z);
+}
 
 // D10: first-person PlayerController is the camera. A debug fly-cam returns
 // as a `tfc` toggle when someone needs it (post-slice).
@@ -119,6 +136,7 @@ int main(int argc, char** argv)
 
     PlayerController player;
     player.Init();
+    g_pPlayer = &player;
     SDL_SetWindowRelativeMouseMode(pWindow, true);   // FPS mouse capture; menus release it (D17)
     f64 secPrev = Time::NowSeconds();
 

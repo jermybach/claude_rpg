@@ -92,11 +92,13 @@ void PlayerController::Update(InputSystem& input, WorldDB& world, f32 secDt)
 
     // -- interact probe: crosshair ray for the HUD prompt + E activation --
     m_pInteractTarget = nullptr;
+    m_pLookTarget = nullptr;
     if (PhysicsWorld* pPhysics = world.ActivePhysics()) {
         Vec3 eye = EyePos();
         RayHit hit = pPhysics->RayCast(eye, eye + Forward() * kfInteractDist);
         if (hit.bHit && hit.pUserData) {
             auto* pActor = static_cast<Actor*>(hit.pUserData);
+            m_pLookTarget = pActor;
             if (pActor->pUsable) m_pInteractTarget = pActor;
         }
     }

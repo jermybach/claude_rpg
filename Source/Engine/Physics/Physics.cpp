@@ -172,6 +172,16 @@ void PhysicsWorld::RemoveBody(PhysBodyHandle hBody)
     --impl.cBodies;
 }
 
+void PhysicsWorld::SetBodyTransform(PhysBodyHandle hBody, const Transform& xform)
+{
+    Impl& impl = *m_pImpl;
+    if (!hBody.IsValid() || hBody.v > impl.bodies.Count()) return;
+    Impl::BodyRec& rec = impl.bodies[u32(hBody.v) - 1];
+    if (!rec.bUsed) return;
+    b3Body_SetTransform(UnpackBodyId(rec.idPacked), ToB3Pos(xform.pos), ToB3(xform.rot));
+    rec.xform = xform;      // keep debug draw honest
+}
+
 RayHit PhysicsWorld::RayCast(Vec3 from, Vec3 to)
 {
     b3RayResult result = b3World_CastRayClosest(m_pImpl->world, ToB3Pos(from), ToB3(to - from),

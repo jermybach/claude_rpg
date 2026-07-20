@@ -1,40 +1,62 @@
 #pragma once
 #include "Core/CoreTypes.h"
+#include "Core/Math/Math.h"
 #include "Core/String/String.h"
+#include "Core/Containers/TArray.h"
 #include "Core/Containers/THashMap.h"
 #include "Engine/Data/FormID.h"
 
 // Split-file save architecture (docs/03 §7.3 — that pseudocode is the spec).
-// A save is a FOLDER of JSON files: header, world_global, ws_<Worldspace>...,
-// inv_player, inv_actors, player, quests_world, quests_player.
-// PlayerState and WorldState separation is structural — different files,
-// different serializer owners; save.validate enforces no cross-references.
+// WorldState is the LIVE in-memory diff layer: cell unload flushes actor
+// deltas here, cell load re-applies them, and D12 serializes it into the
+// per-worldspace ws_*.json save files (keyed by canonical ids, never packed).
+// PlayerState and WorldState separation stays structural — different files,
+// different serializer owners.
 //
 // TODO ROADMAP (Save):
-//  - [D11] WorldState in-memory diff layers (RecordDiff/Tombstone/Find on RefID)
-//  - [D12] full write/read of all files; atomic tmp-folder swap; quicksave F5/F9;
-//          header load-order snapshot + missing-mod tombstone-drop; template coc save
-//  - [D12] headless save round-trip unit test (docs/08 §A — the most valuable test)
+//  - [D11] WorldState diff layer: RecordDiff/Find/Apply + tombstones   (done)
+//  - [D12] full write/read of all split files; atomic tmp-folder swap;
+//          quicksave F5/F9; header load-order snapshot + missing-mod drop;
+//          template coc save; headless save round-trip test (docs/08 §A)
+//  - [D12] inventory diffs join ActorDiff (containers looted, NPC pickpocket)
 //  - [ ]   save.validate command (docs/08 §B checklist)
 //  - [ ]   dead-NPC corpse persistence: bDead diffs are never pruned (empty
 //          inventory does NOT remove the diff — corpses persist by mandate)
 
 struct ActorDiff {
     // Sparse: only fields that differ from the record baseline are written.
-    // TODO(D11): xform?, bDead?, hp?, inventory?, door-open?, custom KVs
-    bool bDead = false;
     bool bHasXform = false;
-    // Transform xform;
+    Transform xform;
+    bool bDead = false;
+    // TODO(D12): inventory delta, hp, door-open state, custom KVs
 };
 
 class WorldState {
 public:
-    // Keyed by RefID; serialized per-worldspace into ws_*.json with canonical ids.
-    THashMap<RefID, ActorDiff> m_diffs;
-    THashMap<RefID, bool>      m_tombstones;    // {"deleted": true} refs
-    u64 m_nDynamicCounter = 0;                  // persisted in header.json
+    void RecordDiff(RefID id, const ActorDiff& diff) { m_diffs.Insert(id, diff); }
+    const ActorDiff* FindDiff(RefID id) const { return m_diffs.Find(id); }
+    void ClearDiff(RefID id) { m_diffs.Erase(id); }
+
+    void Tombstone(RefID id)
+    {
+        m_tombstones.Insert(id, true);
+        m_diffs.Erase(id);
+    }
+    bool IsTombstoned(RefID id) const { return m_tombstones.Find(id) != nullptr; }
 
     RefID AllocDynamicRef() { return RefID::FromDynamic(++m_nDynamicCounter); }
-    void  Tombstone(RefID id) { m_tombstones.Insert(id, true); m_diffs.Erase(id); }
-    bool  IsTombstoned(RefID id) const { return m_tombstones.Find(id) != nullptr; }
+
+    u32 DiffCount() const { return m_diffs.Count(); }
+    u32 TombstoneCount() const { return m_tombstones.Count(); }
+    void Reset()
+    {
+        m_diffs.Clear();
+        m_tombstones.Clear();
+        m_nDynamicCounter = 0;
+    }
+
+private:
+    THashMap<RefID, ActorDiff> m_diffs;
+    THashMap<RefID, bool>      m_tombstones;
+    u64 m_nDynamicCounter = 0;     // persisted in header.json (D12)
 };

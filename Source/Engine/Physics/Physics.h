@@ -52,6 +52,7 @@ public:
                                  const Transform& xform, const void* pCookKey,
                                  void* pUserData = nullptr);
     void RemoveBody(PhysBodyHandle hBody);
+    void SetBodyTransform(PhysBodyHandle hBody, const Transform& xform);   // debug moves; expensive for statics
 
     RayHit RayCast(Vec3 from, Vec3 to);
 

@@ -93,6 +93,48 @@
                         "editorId":  "DoorToWasteland"
                     },
                     {
+                        "mesh":  "SourceAssets/Meshes/npc.obj",
+                        "type":  "Actor",
+                        "version":  1,
+                        "bPersistent":  true,
+                        "level":  2,
+                        "name":  "Wastelander",
+                        "localId":  "000108",
+                        "hp":  40,
+                        "inventory":  [
+                                          {
+                                              "count":  1,
+                                              "item":  "WpnPipePistol"
+                                          },
+                                          {
+                                              "count":  2,
+                                              "item":  "ItmStimpack"
+                                          }
+                                      ],
+                        "editorId":  "NpcTest"
+                    },
+                    {
+                        "bCollision":  true,
+                        "mesh":  "SourceAssets/Meshes/crate.obj",
+                        "type":  "Static",
+                        "version":  1,
+                        "inventory":  [
+                                          {
+                                              "count":  3,
+                                              "item":  "ItmStimpack"
+                                          },
+                                          {
+                                              "count":  1,
+                                              "item":  "ItemWaterChip"
+                                          }
+                                      ],
+                        "bContainer":  true,
+                        "name":  "Footlocker",
+                        "localId":  "000109",
+                        "prompt":  "Search",
+                        "editorId":  "CntFootlocker"
+                    },
+                    {
                         "refs":  [
                                      {
                                          "localId":  "000900",
@@ -1043,6 +1085,36 @@
                                      },
                                      {
                                          "localId":  "00104C",
+                                         "yawDeg":  120,
+                                         "pos":  [
+                                                     13,
+                                                     0,
+                                                     14
+                                                 ],
+                                         "base":  "NpcTest"
+                                     },
+                                     {
+                                         "localId":  "00104D",
+                                         "yawDeg":  300,
+                                         "pos":  [
+                                                     10.5,
+                                                     0,
+                                                     20
+                                                 ],
+                                         "base":  "NpcTest"
+                                     },
+                                     {
+                                         "localId":  "00104E",
+                                         "yawDeg":  45,
+                                         "pos":  [
+                                                     18,
+                                                     0,
+                                                     13
+                                                 ],
+                                         "base":  "CntFootlocker"
+                                     },
+                                     {
+                                         "localId":  "00104F",
                                          "yawDeg":  18.8,
                                          "pos":  [
                                                      24.91,
@@ -1052,7 +1124,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00104D",
+                                         "localId":  "001050",
                                          "yawDeg":  15.3,
                                          "pos":  [
                                                      12.79,
@@ -1062,7 +1134,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00104E",
+                                         "localId":  "001051",
                                          "yawDeg":  307.8,
                                          "pos":  [
                                                      26.9,
@@ -1072,7 +1144,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00104F",
+                                         "localId":  "001052",
                                          "pos":  [
                                                      4,
                                                      0,
@@ -1081,7 +1153,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "001050",
+                                         "localId":  "001053",
                                          "pos":  [
                                                      28,
                                                      0,
@@ -1103,7 +1175,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001051",
+                                         "localId":  "001054",
                                          "pos":  [
                                                      48,
                                                      -0.5,
@@ -1112,7 +1184,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001052",
+                                         "localId":  "001055",
                                          "yawDeg":  354.2,
                                          "pos":  [
                                                      49.92,
@@ -1122,7 +1194,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001053",
+                                         "localId":  "001056",
                                          "yawDeg":  60.8,
                                          "pos":  [
                                                      39.62,
@@ -1132,7 +1204,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001054",
+                                         "localId":  "001057",
                                          "yawDeg":  77.9,
                                          "pos":  [
                                                      56.76,
@@ -1142,7 +1214,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001055",
+                                         "localId":  "001058",
                                          "yawDeg":  281,
                                          "pos":  [
                                                      56.08,
@@ -1152,7 +1224,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001056",
+                                         "localId":  "001059",
                                          "yawDeg":  287.7,
                                          "pos":  [
                                                      51.87,
@@ -1175,7 +1247,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001057",
+                                         "localId":  "00105A",
                                          "pos":  [
                                                      80,
                                                      -0.5,
@@ -1184,7 +1256,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001058",
+                                         "localId":  "00105B",
                                          "yawDeg":  329.5,
                                          "pos":  [
                                                      74.93,
@@ -1194,7 +1266,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001059",
+                                         "localId":  "00105C",
                                          "yawDeg":  106.3,
                                          "pos":  [
                                                      90.44,
@@ -1204,7 +1276,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00105A",
+                                         "localId":  "00105D",
                                          "yawDeg":  207.9,
                                          "pos":  [
                                                      86.62,
@@ -1214,7 +1286,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00105B",
+                                         "localId":  "00105E",
                                          "yawDeg":  41.8,
                                          "pos":  [
                                                      73.38,
@@ -1224,7 +1296,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00105C",
+                                         "localId":  "00105F",
                                          "pos":  [
                                                      68,
                                                      0,
@@ -1233,7 +1305,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "00105D",
+                                         "localId":  "001060",
                                          "pos":  [
                                                      92,
                                                      0,
@@ -1255,7 +1327,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "00105E",
+                                         "localId":  "001061",
                                          "pos":  [
                                                      -48,
                                                      -0.5,
@@ -1264,7 +1336,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "00105F",
+                                         "localId":  "001062",
                                          "yawDeg":  115.7,
                                          "pos":  [
                                                      -52.7,
@@ -1274,7 +1346,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001060",
+                                         "localId":  "001063",
                                          "yawDeg":  336.2,
                                          "pos":  [
                                                      -42.84,
@@ -1284,7 +1356,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001061",
+                                         "localId":  "001064",
                                          "yawDeg":  91.7,
                                          "pos":  [
                                                      -52.74,
@@ -1294,7 +1366,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001062",
+                                         "localId":  "001065",
                                          "yawDeg":  270.6,
                                          "pos":  [
                                                      -52.38,
@@ -1304,7 +1376,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001063",
+                                         "localId":  "001066",
                                          "yawDeg":  236.6,
                                          "pos":  [
                                                      -37.69,
@@ -1327,7 +1399,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001064",
+                                         "localId":  "001067",
                                          "pos":  [
                                                      -16,
                                                      -0.5,
@@ -1336,7 +1408,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001065",
+                                         "localId":  "001068",
                                          "yawDeg":  295.7,
                                          "pos":  [
                                                      -25.51,
@@ -1346,7 +1418,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001066",
+                                         "localId":  "001069",
                                          "yawDeg":  48.7,
                                          "pos":  [
                                                      -22.74,
@@ -1356,7 +1428,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001067",
+                                         "localId":  "00106A",
                                          "pos":  [
                                                      -28,
                                                      0,
@@ -1365,7 +1437,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "001068",
+                                         "localId":  "00106B",
                                          "pos":  [
                                                      -4,
                                                      0,
@@ -1387,7 +1459,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001069",
+                                         "localId":  "00106C",
                                          "pos":  [
                                                      16,
                                                      -0.5,
@@ -1396,7 +1468,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "00106A",
+                                         "localId":  "00106D",
                                          "yawDeg":  298.4,
                                          "pos":  [
                                                      9.75,
@@ -1406,7 +1478,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00106B",
+                                         "localId":  "00106E",
                                          "yawDeg":  52.4,
                                          "pos":  [
                                                      10.72,
@@ -1429,7 +1501,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "00106C",
+                                         "localId":  "00106F",
                                          "pos":  [
                                                      48,
                                                      -0.5,
@@ -1438,7 +1510,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "00106D",
+                                         "localId":  "001070",
                                          "yawDeg":  142,
                                          "pos":  [
                                                      48.41,
@@ -1448,7 +1520,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00106E",
+                                         "localId":  "001071",
                                          "yawDeg":  86.1,
                                          "pos":  [
                                                      43.59,
@@ -1458,7 +1530,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00106F",
+                                         "localId":  "001072",
                                          "pos":  [
                                                      36,
                                                      0,
@@ -1467,7 +1539,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "001070",
+                                         "localId":  "001073",
                                          "pos":  [
                                                      60,
                                                      0,
@@ -1489,7 +1561,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001071",
+                                         "localId":  "001074",
                                          "pos":  [
                                                      80,
                                                      -0.5,
@@ -1498,7 +1570,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001072",
+                                         "localId":  "001075",
                                          "yawDeg":  322,
                                          "pos":  [
                                                      85.22,
@@ -1508,7 +1580,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001073",
+                                         "localId":  "001076",
                                          "yawDeg":  13.6,
                                          "pos":  [
                                                      87.49,
@@ -1518,7 +1590,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001074",
+                                         "localId":  "001077",
                                          "yawDeg":  186.2,
                                          "pos":  [
                                                      75.18,
@@ -1528,7 +1600,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001075",
+                                         "localId":  "001078",
                                          "yawDeg":  135.6,
                                          "pos":  [
                                                      88.25,
@@ -1538,7 +1610,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001076",
+                                         "localId":  "001079",
                                          "yawDeg":  146.9,
                                          "pos":  [
                                                      89.34,
@@ -1561,7 +1633,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001077",
+                                         "localId":  "00107A",
                                          "pos":  [
                                                      -48,
                                                      -0.5,
@@ -1570,7 +1642,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001078",
+                                         "localId":  "00107B",
                                          "yawDeg":  212.5,
                                          "pos":  [
                                                      -51.93,
@@ -1580,7 +1652,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001079",
+                                         "localId":  "00107C",
                                          "yawDeg":  82.1,
                                          "pos":  [
                                                      -58.28,
@@ -1590,7 +1662,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00107A",
+                                         "localId":  "00107D",
                                          "yawDeg":  4.3,
                                          "pos":  [
                                                      -52.31,
@@ -1600,7 +1672,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00107B",
+                                         "localId":  "00107E",
                                          "yawDeg":  176.5,
                                          "pos":  [
                                                      -43.49,
@@ -1610,7 +1682,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00107C",
+                                         "localId":  "00107F",
                                          "yawDeg":  355,
                                          "pos":  [
                                                      -48.85,
@@ -1620,7 +1692,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00107D",
+                                         "localId":  "001080",
                                          "pos":  [
                                                      -60,
                                                      0,
@@ -1629,7 +1701,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "00107E",
+                                         "localId":  "001081",
                                          "pos":  [
                                                      -36,
                                                      0,
@@ -1651,7 +1723,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "00107F",
+                                         "localId":  "001082",
                                          "pos":  [
                                                      -16,
                                                      -0.5,
@@ -1660,7 +1732,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001080",
+                                         "localId":  "001083",
                                          "yawDeg":  346.4,
                                          "pos":  [
                                                      -7.61,
@@ -1670,7 +1742,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001081",
+                                         "localId":  "001084",
                                          "yawDeg":  114.4,
                                          "pos":  [
                                                      -18.31,
@@ -1680,7 +1752,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001082",
+                                         "localId":  "001085",
                                          "yawDeg":  347,
                                          "pos":  [
                                                      -23.87,
@@ -1703,7 +1775,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "001083",
+                                         "localId":  "001086",
                                          "pos":  [
                                                      16,
                                                      -0.5,
@@ -1712,7 +1784,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001084",
+                                         "localId":  "001087",
                                          "yawDeg":  217.9,
                                          "pos":  [
                                                      18.59,
@@ -1722,7 +1794,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001085",
+                                         "localId":  "001088",
                                          "yawDeg":  89.6,
                                          "pos":  [
                                                      8.66,
@@ -1732,7 +1804,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001086",
+                                         "localId":  "001089",
                                          "yawDeg":  286.4,
                                          "pos":  [
                                                      8.98,
@@ -1742,7 +1814,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001087",
+                                         "localId":  "00108A",
                                          "yawDeg":  29,
                                          "pos":  [
                                                      11.78,
@@ -1752,7 +1824,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001088",
+                                         "localId":  "00108B",
                                          "yawDeg":  58.1,
                                          "pos":  [
                                                      13.11,
@@ -1762,7 +1834,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001089",
+                                         "localId":  "00108C",
                                          "pos":  [
                                                      4,
                                                      0,
@@ -1771,7 +1843,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "00108A",
+                                         "localId":  "00108D",
                                          "pos":  [
                                                      28,
                                                      0,
@@ -1793,7 +1865,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "00108B",
+                                         "localId":  "00108E",
                                          "pos":  [
                                                      48,
                                                      -0.5,
@@ -1802,7 +1874,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "00108C",
+                                         "localId":  "00108F",
                                          "yawDeg":  346.4,
                                          "pos":  [
                                                      56.39,
@@ -1812,7 +1884,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00108D",
+                                         "localId":  "001090",
                                          "yawDeg":  114.4,
                                          "pos":  [
                                                      45.69,
@@ -1822,7 +1894,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "00108E",
+                                         "localId":  "001091",
                                          "yawDeg":  347,
                                          "pos":  [
                                                      40.13,
@@ -1845,7 +1917,7 @@
                     {
                         "refs":  [
                                      {
-                                         "localId":  "00108F",
+                                         "localId":  "001092",
                                          "pos":  [
                                                      80,
                                                      -0.5,
@@ -1854,7 +1926,7 @@
                                          "base":  "StcSlab32"
                                      },
                                      {
-                                         "localId":  "001090",
+                                         "localId":  "001093",
                                          "yawDeg":  265.1,
                                          "pos":  [
                                                      71.9,
@@ -1864,7 +1936,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001091",
+                                         "localId":  "001094",
                                          "yawDeg":  156.9,
                                          "pos":  [
                                                      74.38,
@@ -1874,7 +1946,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001092",
+                                         "localId":  "001095",
                                          "yawDeg":  193.3,
                                          "pos":  [
                                                      75.53,
@@ -1884,7 +1956,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001093",
+                                         "localId":  "001096",
                                          "yawDeg":  266.6,
                                          "pos":  [
                                                      85.78,
@@ -1894,7 +1966,7 @@
                                          "base":  "StcCrate"
                                      },
                                      {
-                                         "localId":  "001094",
+                                         "localId":  "001097",
                                          "pos":  [
                                                      68,
                                                      0,
@@ -1903,7 +1975,7 @@
                                          "base":  "StcPillar"
                                      },
                                      {
-                                         "localId":  "001095",
+                                         "localId":  "001098",
                                          "pos":  [
                                                      92,
                                                      0,

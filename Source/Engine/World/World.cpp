@@ -38,13 +38,22 @@ bool WorldDB::LoadFromRecords()
     // Rebuild from scratch (reload.data path re-enters here).
     for (u32 i = 0; i < m_worldspaces.Count(); ++i) {
         Worldspace* pWs = m_worldspaces[i];
+        Worldspace* pPrevActive = m_pActive;
+        m_pActive = pWs;                       // UnloadCell resolves physics via active
         for (u32 iCell = 0; iCell < pWs->m_cells.Count(); ++iCell)
             if (pWs->m_cells[iCell].bLoaded) UnloadCell(pWs->m_cells[iCell]);
+        for (u32 iPark = 0; iPark < pWs->m_persistent.Count(); ++iPark)
+            ActorFactory::Destroy(pWs->m_persistent[iPark], pWs->m_pPhysics);
+        pWs->m_persistent.Clear();
+        m_pActive = pPrevActive;
         if (pWs->m_pPhysics) PhysicsWorld::Destroy(pWs->m_pPhysics);
         MemDelete(pWs);
     }
     m_worldspaces.Clear();
     m_pActive = nullptr;
+    m_worldState.Reset();
+    m_eTransition = ETransition::None;
+    m_fFade = 0;
 
     ModDB& db = ModDB::Get();
     THashMap<u64, Worldspace*> byName;
@@ -178,8 +187,19 @@ void WorldDB::Activate(Actor& actor)
         m_transitionPos = usable.teleportPos;
         m_degTransitionYaw = usable.degTeleportYaw;
         LOG_INFO(World, "door -> %s", usable.teleportCell.CStr());
+    } else if (usable.bContainer) {
+        // Loot UI arrives D17 — log contents so interaction is testable now.
+        if (!actor.pInventory || actor.pInventory->items.IsEmpty()) {
+            LOG_INFO(World, "container: empty");
+            return;
+        }
+        for (u32 i = 0; i < actor.pInventory->items.Count(); ++i) {
+            const ItemStack& stack = actor.pInventory->items[i];
+            const Record* pItem = ModDB::Get().Find(stack.idItem);
+            LOG_INFO(World, "container: %ux %s", stack.cCount,
+                     pItem ? pItem->editorId.CStr() : "<missing>");
+        }
     }
-    // TODO(D11): containers open loot UI, buttons fire events
 }
 
 void WorldDB::UpdateTransition(f32 secDt)
@@ -208,22 +228,76 @@ void WorldDB::UpdateTransition(f32 secDt)
     }
 }
 
+static bool XformDiffers(const Transform& a, const Transform& b)
+{
+    const f32 kEps = 1e-3f;
+    Vec3 d = a.pos - b.pos;
+    f32 fRotDot = a.rot.x * b.rot.x + a.rot.y * b.rot.y + a.rot.z * b.rot.z + a.rot.w * b.rot.w;
+    return d.Length() > kEps || fRotDot < 0.9999f || (a.scale - b.scale > kEps) || (b.scale - a.scale > kEps);
+}
+
 void WorldDB::LoadCell(Cell& cell)
 {
     cell.bLoaded = true;
-    PhysicsWorld* pPhysics = m_pActive ? m_pActive->m_pPhysics : nullptr;
-    for (u32 i = 0; i < cell.refs.Count(); ++i)
-        if (Actor* pActor = ActorFactory::SpawnFromRef(cell.refs[i], pPhysics))
-            cell.actors.Add(pActor);
+    u32 iCell = u32(&cell - m_pActive->m_cells.Data());
+    PhysicsWorld* pPhysics = m_pActive->m_pPhysics;
+
+    for (u32 i = 0; i < cell.refs.Count(); ++i) {
+        const RefSpawn& ref = cell.refs[i];
+        if (m_worldState.IsTombstoned(ref.idRef)) continue;
+
+        // Persistent actors were parked, not destroyed — reclaim by identity.
+        Actor* pActor = nullptr;
+        for (u32 iPark = 0; iPark < m_pActive->m_persistent.Count(); ++iPark) {
+            if (m_pActive->m_persistent[iPark]->idRef == ref.idRef) {
+                pActor = m_pActive->m_persistent[iPark];
+                m_pActive->m_persistent.RemoveAtSwap(iPark);
+                break;
+            }
+        }
+        if (!pActor) {
+            pActor = ActorFactory::SpawnFromRef(ref, pPhysics);
+            if (!pActor) continue;
+            if (const ActorDiff* pDiff = m_worldState.FindDiff(ref.idRef)) {
+                if (pDiff->bHasXform) pActor->xform = pDiff->xform;
+                if (pDiff->bDead) pActor->flags |= kActorFlagDead;
+            }
+        }
+        pActor->iCell = iCell;
+        cell.actors.Add(pActor);
+    }
     LOG_INFO(World, "cell (%d,%d) loaded: %u actors", cell.coord.x, cell.coord.y, cell.actors.Count());
 }
 
 void WorldDB::UnloadCell(Cell& cell)
 {
-    // TODO(D11): flush actor diffs into WorldState before destruction.
     PhysicsWorld* pPhysics = m_pActive ? m_pActive->m_pPhysics : nullptr;
-    for (u32 i = 0; i < cell.actors.Count(); ++i)
-        ActorFactory::Destroy(cell.actors[i], pPhysics);
+    for (u32 i = 0; i < cell.actors.Count(); ++i) {
+        Actor* pActor = cell.actors[i];
+
+        // Flush the live delta vs the as-placed baseline (docs/03 §7.4).
+        ActorDiff diff;
+        diff.bHasXform = XformDiffers(pActor->xform, pActor->xformBaseline);
+        if (diff.bHasXform) diff.xform = pActor->xform;
+        diff.bDead = pActor->IsDead();
+        if (diff.bHasXform || diff.bDead)
+            m_worldState.RecordDiff(pActor->idRef, diff);
+        else
+            m_worldState.ClearDiff(pActor->idRef);      // reverted to default state
+
+        if (pActor->flags & kActorFlagPersistent) {
+            // Park: drop the physics body (worldspace may swap), keep the actor.
+            if (pActor->pPhysics) {
+                if (pPhysics && pActor->pPhysics->hBody.IsValid())
+                    pPhysics->RemoveBody(pActor->pPhysics->hBody);
+                MemDelete(pActor->pPhysics);
+                pActor->pPhysics = nullptr;
+            }
+            m_pActive->m_persistent.Add(pActor);
+        } else {
+            ActorFactory::Destroy(pActor, pPhysics);
+        }
+    }
     cell.actors.Clear();
     cell.bLoaded = false;
     LOG_INFO(World, "cell (%d,%d) unloaded", cell.coord.x, cell.coord.y);

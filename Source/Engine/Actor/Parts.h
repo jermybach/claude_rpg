@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/CoreTypes.h"
 #include "Engine/Assets/Assets.h"
+#include "Engine/Data/FormID.h"
 #include "Engine/Physics/Physics.h"
 
 // Actor part structs (docs/03 §5): plain nullable members, MemNew'd by the
@@ -21,12 +22,32 @@ struct PhysicsPart {
     PhysBodyHandle hBody;
 };
 
-// Doors, buttons, containers. v1 = door teleports (docs/03 §6 seamless feel);
-// container loot joins at D11 with InventoryPart.
+// Doors, buttons, containers. Door teleports (docs/03 §6 seamless feel);
+// containers flag here and carry their contents in the actor's InventoryPart
+// (loot UI arrives D17 — until then interaction logs contents).
 struct UsablePart {
     Name strPrompt;              // "Open", "Use" — HUD prompt text (D17)
     bool bTeleport = false;
     Name teleportCell;           // target cell editorId (any worldspace)
     Vec3 teleportPos;            // world position in the target worldspace
     f32  degTeleportYaw = 0;     // facing after arrival
+    bool bContainer = false;
+};
+
+// One inventory line. KV metadata (docs/03 §10: {"health":"0.9"}) joins at D17
+// with the inventory UI — the field layout here is already save-file shape.
+struct ItemStack {
+    FormID idItem;
+    u32    cCount = 1;
+};
+
+struct InventoryPart {
+    TArray<ItemStack> items;
+};
+
+struct StatsPart {
+    f32 fHp = 100;
+    f32 fHpMax = 100;
+    u32 nLevel = 1;
+    // TODO(D18): xp + skills (barter for vendors) once progression lands
 };
