@@ -8,8 +8,10 @@
 #include "Engine/Console/Console.h"
 #include "Engine/Data/ModDB.h"
 #include "Engine/Input/Input.h"
+#include "Engine/Physics/Physics.h"
 #include "Engine/Render/RenderSystem.h"
 #include "Engine/Render/ShaderCook.h"
+#include "Engine/World/World.h"
 
 #ifdef SDLRPG_HAS_SDL
 #include <SDL3/SDL.h>
@@ -39,46 +41,11 @@ CONCOMMAND(Cmd_QuitAfter, "quit_after", "Exit after N seconds (smoke tests): qui
     g_secQuitAt = Time::NowSeconds() + strtod(String(args[0]).CStr(), nullptr);
 }
 
-CONVAR_FLOAT(g_cvFogDensity, "r_fogdensity", 0.028f, kConFlagArchive, "Exp2 fog density");
+CONVAR_FLOAT(g_cvFogDensity, "r_fogdensity", 0.018f, kConFlagArchive, "Exp2 fog density");
 CONVAR_FLOAT(g_cvFogR, "r_fog_r", 0.09f, kConFlagArchive, "Fog/clear color red (0-1)");
 CONVAR_FLOAT(g_cvFogG, "r_fog_g", 0.105f, kConFlagArchive, "Fog/clear color green (0-1)");
 CONVAR_FLOAT(g_cvFogB, "r_fog_b", 0.13f, kConFlagArchive, "Fog/clear color blue (0-1)");
-
-static void BuildCubeMesh(TArray<MeshVert>& outVerts, TArray<u32>& outIndices)
-{
-    static const Vec3 aNormals[6] = {
-        { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 },
-    };
-    for (u32 iFace = 0; iFace < 6; ++iFace) {
-        Vec3 vN = aNormals[iFace];
-        Vec3 vU = (iFace == 2 || iFace == 3) ? Vec3{ 1, 0, 0 } : Vec3{ 0, 1, 0 };
-        Vec3 vV = vN.Cross(vU);
-        u32 iBase = outVerts.Count();
-        for (u32 i = 0; i < 4; ++i) {
-            f32 su = (i == 1 || i == 2) ? 1.0f : -1.0f;
-            f32 sv = (i >= 2) ? 1.0f : -1.0f;
-            MeshVert vert;
-            vert.pos = vN + vU * su + vV * sv;      // unit half-extent; world matrix scales
-            vert.normal = vN;
-            vert.uv = { su * 0.5f + 0.5f, sv * 0.5f + 0.5f };
-            outVerts.Add(vert);
-        }
-        outIndices.Add(iBase + 0); outIndices.Add(iBase + 1); outIndices.Add(iBase + 2);
-        outIndices.Add(iBase + 0); outIndices.Add(iBase + 2); outIndices.Add(iBase + 3);
-    }
-}
-
-static TextureHandle MakeCheckerTexture(IRenderDevice* pDevice, u32 rgbaA, u32 rgbaB, u32 cCells)
-{
-    const u32 kcx = 256;
-    TArray<u32> pixels;
-    pixels.Resize(kcx * kcx);
-    u32 cbCell = kcx / cCells;
-    for (u32 y = 0; y < kcx; ++y)
-        for (u32 x = 0; x < kcx; ++x)
-            pixels[y * kcx + x] = (((x / cbCell) ^ (y / cbCell)) & 1) ? rgbaA : rgbaB;
-    return pDevice->CreateTexture({ kcx, kcx, 1 }, pixels.Data());
-}
+CONVAR_INT(g_cvPhysDebug, "phys_debug", 0, kConFlagNone, "Draw collision wireframes");
 
 // Free-fly debug camera (docs/06 D6). The real player controller lands at D10.
 struct FlyCamera {
@@ -121,14 +88,20 @@ int main(int argc, char** argv)
     if (FileSys::Exists("user.cfg"))
         Console::ExecFile("user.cfg");
 
-    if (FileSys::Exists("Data/LoadOrder.txt"))
+    if (FileSys::Exists("Data/LoadOrder.txt")) {
         ModDB::Get().LoadAll("Data");
-    else
+        WorldDB::Get().LoadFromRecords();
+    } else {
         LOG_WARN(Data, "Data/LoadOrder.txt not found (cwd is not repo root?) — no records loaded");
+    }
 
     for (int i = 1; i < argc - 1; ++i)
         if (StringView(argv[i]) == StringView("-console"))
             Console::Exec(StringView(argv[i + 1]));
+
+    // Default drop-in until the main menu exists (D17): land in the test cell.
+    if (!WorldDB::Get().Active() && WorldDB::Get().WorldspaceCount() > 0)
+        Console::Exec("coc TestCell");
 
 #ifdef SDLRPG_HAS_SDL
     if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -149,16 +122,13 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    // D6 boot: assets + audio come up, shaders cook, the test scene imports
-    // through the async AssetDB. GameState/loading screen replace WaitAll at D8.
+    // Boot: assets + audio up, shaders cook, world streams in around the camera
+    // (no WaitAll — cells appear as their meshes finish, which IS the streaming).
     AssetDB::Get().Init(RenderSystem::Get().Device());
     Audio::Init();
     ShaderCook::CookAll("Shaders", "Data/Cooked/Shaders");
 
     PipelineHandle hPipe;
-    BufferHandle hCubeVb, hCubeIb;
-    TextureHandle hTexCube;
-    u32 cCubeIndices = 0;
     {
         IRenderDevice* pDevice = RenderSystem::Get().Device();
         TArray<u8> vsBlob, psBlob;
@@ -171,25 +141,9 @@ int main(int argc, char** argv)
             pd.hShader = hShader;
             pd.eLayout = EVertexLayout::Mesh;
             hPipe = pDevice->CreatePipeline(pd);
-
-            TArray<MeshVert> verts;
-            TArray<u32> indices;
-            BuildCubeMesh(verts, indices);
-            cCubeIndices = indices.Count();
-            hCubeVb = pDevice->CreateBuffer({ EBufferKind::Vertex, verts.Count() * u32(sizeof(MeshVert)), false }, verts.Data());
-            hCubeIb = pDevice->CreateBuffer({ EBufferKind::Index, indices.Count() * u32(sizeof(u32)), false }, indices.Data());
-            hTexCube = MakeCheckerTexture(pDevice, RGBA(214, 138, 62), RGBA(64, 58, 52), 8);
         } else {
             LOG_ERROR(Render, "cooked shaders missing — mesh path disabled, debug lines only");
         }
-    }
-    const bool bMeshScene = hPipe.IsValid() && hTexCube.IsValid();
-
-    const MeshAsset* pScene = bMeshScene ? AssetDB::Get().LoadMesh("SourceAssets/Meshes/test_scene.obj") : nullptr;
-    AssetDB::Get().WaitAll();
-    if (pScene && pScene->State() != EAssetState::Ready) {
-        LOG_ERROR(Assets, "test scene failed to import — flying an empty world");
-        pScene = nullptr;
     }
 
     FlyCamera camera;
@@ -235,7 +189,15 @@ int main(int argc, char** argv)
         if (input.WasMousePressed(0))
             Audio::Play2D("SourceAssets/Audio/ui_click.wav");
 
-        // D6 scene: imported kitbash world + spinning landmark cube.
+        // World tick: teleports (coc), streaming ring, physics step.
+        WorldDB& world = WorldDB::Get();
+        Vec3 teleportPos;
+        if (world.ConsumeTeleport(teleportPos))
+            camera.pos = teleportPos + Vec3{ 0, 2.5f, 8.0f };   // fly-cam offset; player controller lands at D10
+        world.UpdateStreaming(camera.pos);
+        if (PhysicsWorld* pPhysics = world.ActivePhysics())
+            pPhysics->Step(dt);
+
         RenderSystem& render = RenderSystem::Get();
         Mat44 matView = Mat44::LookAtRH(camera.pos, camera.pos + camera.Forward(), { 0, 1, 0 });
         Mat44 matProj = Mat44::PerspectiveFovRH(RadFromDeg(70), f32(cxWindow) / f32(cyWindow), 0.1f, 300.0f);
@@ -245,40 +207,15 @@ int main(int argc, char** argv)
                            g_cvFogDensity.GetFloat());
         render.AddAxes({ 0, 0.02f, 0 }, 1.5f);
 
-        Transform xformCube;
-        xformCube.pos = { 0, 3.2f, 0 };
-        xformCube.rot = Quat::FromAxisAngle({ 0, 1, 0 }, f32(secNow) * 0.9f)
-                      * Quat::FromAxisAngle({ 1, 0, 0 }, f32(secNow) * 0.35f);
-        xformCube.scale = 0.8f;
-
-        if (pScene) {
-            for (u32 i = 0; i < pScene->subMeshes.Count(); ++i) {
-                const MeshAsset::SubMesh& sub = pScene->subMeshes[i];
-                DrawPacket packet;
-                packet.hPipeline = hPipe;
-                packet.hVb = pScene->hVb;
-                packet.hIb = pScene->hIb;
-                packet.iFirstIndex = sub.iFirstIndex;
-                packet.cIndices = sub.cIndices;
-                packet.ahTextures[0] = (sub.pTexture && sub.pTexture->State() == EAssetState::Ready)
-                    ? sub.pTexture->hTexture : AssetDB::Get().Placeholder();
-                packet.xformWorld = Mat44{};
-                render.AddMesh(packet);
-            }
-        }
-        if (bMeshScene) {
-            DrawPacket cube;
-            cube.hPipeline = hPipe;
-            cube.hVb = hCubeVb;
-            cube.hIb = hCubeIb;
-            cube.cIndices = cCubeIndices;
-            cube.ahTextures[0] = hTexCube;
-            cube.xformWorld = Mat44::FromTransform(xformCube);
-            render.AddMesh(cube);
-        } else {
+        if (hPipe.IsValid())
+            world.SubmitDraws(render, hPipe);
+        else
             render.AddGridXZ(1.0f, 8, RGBA(70, 78, 90));
-            render.AddWireBox(Mat44::FromTransform(xformCube), { 0.7f, 0.7f, 0.7f }, RGBA(235, 160, 60));
-        }
+
+        if (g_cvPhysDebug.GetInt())
+            if (PhysicsWorld* pPhysics = world.ActivePhysics())
+                pPhysics->DebugDraw(render);
+
         render.EndFrame();      // vsync present paces the loop
     }
 

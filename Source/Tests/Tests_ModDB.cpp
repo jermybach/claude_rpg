@@ -10,31 +10,31 @@ TEST(ModDB_FixtureLayering)
     ModDB& db = ModDB::Get();
     CHECK(db.LoadAll(SDLRPG_SOURCE_DIR "/Data"));
 
-    // Base 5 records + DemoMod: 1 override (replaces), 1 new, 1 tombstone (replaces)
-    CHECK(db.RecordCount() == 6);
+    // Base 5 + WorldTest 29 + DemoMod (1 override replaces, 1 new, 1 tombstone replaces)
+    CHECK(db.RecordCount() == 35);
     CHECK(db.ConflictCount() == 2);
-    CHECK(db.Order().FileCount() == 2);
+    CHECK(db.Order().FileCount() == 3);
 
     // Override: last write wins, whole-record replace, DemoMod is the winner
     const Record* pPistol = db.FindByEditorId(Name(StringView("WpnPipePistol")));
     CHECK(pPistol != nullptr);
     CHECK(pPistol->eType == ERecordType::Weapon);
-    CHECK(pPistol->iWinFile == 1);
     CHECK(pPistol->payload.Find("name").AsString() == StringView("Polished Pipe Pistol"));
     CHECK(pPistol->payload.Find("damage").AsI64() == 11);
     CHECK(pPistol->payload.Find("meta").Find("modifier").AsString() == StringView("Polished"));
     // packed id belongs to Base's slot (it overrides Base's record, not a new one)
     CHECK(pPistol->id.Slot() == 0);
+    CHECK(pPistol->iWinFile == 2);   // DemoMod moved to slot 2 behind WorldTest
 
     // Untouched base record survives with Base as winner
     const Record* pStim = db.FindByEditorId(Name(StringView("ItmStimpack")));
     CHECK(pStim != nullptr && pStim->iWinFile == 0);
     CHECK(pStim->payload.Find("onUse").Find("heal").AsI64() == 35);
 
-    // New record lives in the mod's slot
+    // New record lives in the mod's slot (2: Base=0, WorldTest=1, DemoMod=2)
     const Record* pCap = db.FindByEditorId(Name(StringView("ItmLuckyCap")));
     CHECK(pCap != nullptr);
-    CHECK(pCap->id.Slot() == 1 && pCap->id.Local() == 1);
+    CHECK(pCap->id.Slot() == 2 && pCap->id.Local() == 1);
     CHECK(db.Order().FormatCanonical(pCap->id) == StringView("DemoMod.json|000001"));
 
     // Tombstone: record hidden from Find, editorId lookup dead

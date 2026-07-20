@@ -8,14 +8,14 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_C_STANDARD 17)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-    message(FATAL_ERROR "sdl_rpg is 64-bit only. Configure with an x64 toolchain.")
+  message(FATAL_ERROR "sdl_rpg is 64-bit only. Configure with an x64 toolchain.")
 endif()
 
 option(SDLRPG_WITH_SDL      "Build SDL3 (Client window/input/platform)"        ON)
-option(SDLRPG_WITH_BOX3D    "Build Box3D physics (enable in Week 2, D9)"       OFF)
-option(SDLRPG_WITH_OZZ      "Build ozz-animation (enable in Week 3, D13)"      OFF)
+option(SDLRPG_WITH_BOX3D    "Build Box3D physics (enable in Week 2, D9)"       ON)
+option(SDLRPG_WITH_OZZ      "Build ozz-animation (enable in Week 3, D13)"      ON)
 option(SDLRPG_WITH_RECAST   "Build Recast/Detour (enable in Week 3, D14)"      OFF)
-option(SDLRPG_WITH_IMGUI    "Build Dear ImGui (Editor, Week 4, D20)"           OFF)
+option(SDLRPG_WITH_IMGUI    "Build Dear ImGui (Editor, Week 4, D20)"           ON)
 option(SDLRPG_WITH_ASSIMP   "Build Assimp import (Editor/cook, Week 1, D6)"    ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -50,21 +50,21 @@ target_link_libraries(Engine PUBLIC Core)
 target_compile_definitions(Engine PUBLIC EDITOR=0)
 sdlrpg_apply_flags(Engine)
 if(SDLRPG_WITH_SDL)
-    target_link_libraries(Engine PRIVATE SDL3::SDL3)
-    target_compile_definitions(Engine PRIVATE SDLRPG_HAS_SDL=1)
+  target_link_libraries(Engine PRIVATE SDL3::SDL3)
+  target_compile_definitions(Engine PRIVATE SDLRPG_HAS_SDL=1)
 endif()
 if(WIN32)
-    target_link_libraries(Engine PRIVATE d3d11 dxgi d3dcompiler)
+  target_link_libraries(Engine PRIVATE d3d11 dxgi d3dcompiler)
 endif()
 if(SDLRPG_WITH_ASSIMP)
-    # TODO(D20): move import TUs into the EngineEditor variant; runtime then
-    # loads cooked .mbin only (docs/03 §3). Until the editor exists, the
-    # "editor-less CLI cook" path lives in the runtime engine by design.
-    target_link_libraries(Engine PRIVATE assimp::assimp)
-    target_compile_definitions(Engine PRIVATE SDLRPG_HAS_ASSIMP=1)
+  # TODO(D20): move import TUs into the EngineEditor variant; runtime then
+  # loads cooked .mbin only (docs/03 §3). Until the editor exists, the
+  # "editor-less CLI cook" path lives in the runtime engine by design.
+  target_link_libraries(Engine PRIVATE assimp::assimp)
+  target_compile_definitions(Engine PRIVATE SDLRPG_HAS_ASSIMP=1)
 endif()
 if(SDLRPG_WITH_BOX3D)
-    target_link_libraries(Engine PRIVATE box3d)   # b3* types must never leak past Engine/Physics
+  target_link_libraries(Engine PRIVATE box3d)   # b3* types must never leak past Engine/Physics
 endif()
 
 # ---------------------------------------------------------------------------
@@ -85,8 +85,8 @@ add_executable(Client ${CLIENT_SOURCES})
 target_link_libraries(Client PRIVATE $<LINK_LIBRARY:WHOLE_ARCHIVE,Game,Engine>)
 sdlrpg_apply_flags(Client)
 if(SDLRPG_WITH_SDL)
-    target_link_libraries(Client PRIVATE SDL3::SDL3)
-    target_compile_definitions(Client PRIVATE SDLRPG_HAS_SDL=1)
+  target_link_libraries(Client PRIVATE SDL3::SDL3)
+  target_compile_definitions(Client PRIVATE SDLRPG_HAS_SDL=1)
 endif()
 
 # ---------------------------------------------------------------------------
@@ -112,3 +112,14 @@ set_target_properties(Client Editor PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${
 
 enable_testing()
 add_test(NAME CoreTests COMMAND CoreTests)
+
+# ---------------------------------------------------------------------------
+# Print Configuration
+# ---------------------------------------------------------------------------
+message( STATUS "SDL RPG Configuration:")
+message( STATUS "  SDLRPG_WITH_SDL      = ${SDLRPG_WITH_SDL}")
+message( STATUS "  SDLRPG_WITH_BOX3D    = ${SDLRPG_WITH_BOX3D}")
+message( STATUS "  SDLRPG_WITH_OZZ      = ${SDLRPG_WITH_OZZ}")
+message( STATUS "  SDLRPG_WITH_RECAST   = ${SDLRPG_WITH_RECAST}")
+message( STATUS "  SDLRPG_WITH_IMGUI    = ${SDLRPG_WITH_IMGUI}")
+message( STATUS "  SDLRPG_WITH_ASSIMP   = ${SDLRPG_WITH_ASSIMP}")

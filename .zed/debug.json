@@ -4,10 +4,18 @@
 // see: https://zed.dev/docs/debugger
 [
   {
-    "label": "Dbg|Win32",
+    "label": "Dbg|Client|Win32",
     "adapter": "CodeLLDB",
     "request": "launch",
-    "program": "$ZED_WORKTREE_ROOT/build/src/cozy",
+    "program": "$ZED_WORKTREE_ROOT/build/Client.exe",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "args": ["-console"]
+  },
+  {
+    "label": "Dbg|Editor|Win32",
+    "adapter": "CodeLLDB",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/build/Editor",
     "args": []
   }
 ]

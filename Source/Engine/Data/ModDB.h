@@ -59,6 +59,14 @@ public:
     void DumpConflicts() const;    // data.conflicts console command
     u32  ConflictCount() const { return m_conflicts.Count(); }
 
+    // Visits every stored record (including tombstones — callers filter).
+    template <typename TFn>
+    void ForEachRecord(TFn&& fn) const
+    {
+        auto& records = const_cast<THashMap<FormID, Record>&>(m_records);
+        for (auto it = records.Iter(); it; ++it) fn(it.Value());
+    }
+
 private:
     bool   LoadFile(u8 slot, StringView svPath);
     String ResolveFilePath(StringView svDataDir, StringView svFile) const;

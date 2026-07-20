@@ -156,6 +156,11 @@ void AssetDB::ProcessRequest(const Request& request)
     pAsset->hIb = m_pDevice->CreateBuffer(
         { EBufferKind::Index, imported.indices.Count() * u32(sizeof(u32)), false }, imported.indices.Data());
 
+    pAsset->collisionVerts.Reserve(imported.verts.Count());
+    for (u32 i = 0; i < imported.verts.Count(); ++i)
+        pAsset->collisionVerts.Add(imported.verts[i].pos);
+    pAsset->collisionIndices = imported.indices;
+
     for (u32 i = 0; i < imported.subMeshes.Count(); ++i) {
         MeshAsset::SubMesh sub;
         sub.iFirstIndex = imported.subMeshes[i].iFirstIndex;

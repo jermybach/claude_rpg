@@ -1,0 +1,1756 @@
+{
+    "records":  [
+                    {
+                        "cellSize":  32,
+                        "version":  1,
+                        "localId":  "000100",
+                        "editorId":  "WsTest",
+                        "type":  "Worldspace",
+                        "name":  "Test Wasteland",
+                        "bInterior":  false
+                    },
+                    {
+                        "version":  1,
+                        "mesh":  "SourceAssets/Meshes/crate.obj",
+                        "localId":  "000101",
+                        "editorId":  "StcCrate",
+                        "type":  "Static",
+                        "name":  "Crate",
+                        "bCollision":  true
+                    },
+                    {
+                        "version":  1,
+                        "mesh":  "SourceAssets/Meshes/pillar.obj",
+                        "localId":  "000102",
+                        "editorId":  "StcPillar",
+                        "type":  "Static",
+                        "name":  "Pillar",
+                        "bCollision":  true
+                    },
+                    {
+                        "version":  1,
+                        "mesh":  "SourceAssets/Meshes/slab32.obj",
+                        "localId":  "000103",
+                        "editorId":  "StcSlab32",
+                        "type":  "Static",
+                        "name":  "Ground Slab",
+                        "bCollision":  true
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001000",
+                                         "pos":  [
+                                                     -48,
+                                                     -0.5,
+                                                     -48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001001",
+                                         "yawDeg":  265.1,
+                                         "pos":  [
+                                                     -56.1,
+                                                     0,
+                                                     -46.06
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001002",
+                                         "yawDeg":  156.9,
+                                         "pos":  [
+                                                     -53.62,
+                                                     0,
+                                                     -48.42
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001003",
+                                         "yawDeg":  193.3,
+                                         "pos":  [
+                                                     -52.47,
+                                                     0,
+                                                     -52.04
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001004",
+                                         "yawDeg":  266.6,
+                                         "pos":  [
+                                                     -42.22,
+                                                     0,
+                                                     -46.85
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001005",
+                                         "pos":  [
+                                                     -60,
+                                                     0,
+                                                     -60
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001006",
+                                         "pos":  [
+                                                     -36,
+                                                     0,
+                                                     -36
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -2,
+                                      -2
+                                  ],
+                        "localId":  "000200",
+                        "editorId":  "WsTestCell_-2_-2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001007",
+                                         "pos":  [
+                                                     -16,
+                                                     -0.5,
+                                                     -48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001008",
+                                         "yawDeg":  192.8,
+                                         "pos":  [
+                                                     -21.7,
+                                                     0,
+                                                     -45.25
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001009",
+                                         "yawDeg":  151.8,
+                                         "pos":  [
+                                                     -15.98,
+                                                     0,
+                                                     -43.55
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00100A",
+                                         "yawDeg":  81.5,
+                                         "pos":  [
+                                                     -23.95,
+                                                     0,
+                                                     -56.45
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -1,
+                                      -2
+                                  ],
+                        "localId":  "000201",
+                        "editorId":  "WsTestCell_-1_-2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00100B",
+                                         "pos":  [
+                                                     16,
+                                                     -0.5,
+                                                     -48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00100C",
+                                         "yawDeg":  217.9,
+                                         "pos":  [
+                                                     18.59,
+                                                     0,
+                                                     -41.41
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00100D",
+                                         "yawDeg":  89.6,
+                                         "pos":  [
+                                                     8.66,
+                                                     0,
+                                                     -41.1
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00100E",
+                                         "yawDeg":  286.4,
+                                         "pos":  [
+                                                     8.98,
+                                                     0,
+                                                     -41.65
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00100F",
+                                         "yawDeg":  29,
+                                         "pos":  [
+                                                     11.78,
+                                                     0,
+                                                     -41.78
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001010",
+                                         "yawDeg":  58.1,
+                                         "pos":  [
+                                                     13.11,
+                                                     0,
+                                                     -52.69
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001011",
+                                         "pos":  [
+                                                     4,
+                                                     0,
+                                                     -60
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001012",
+                                         "pos":  [
+                                                     28,
+                                                     0,
+                                                     -36
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      0,
+                                      -2
+                                  ],
+                        "localId":  "000202",
+                        "editorId":  "WsTestCell_0_-2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001013",
+                                         "pos":  [
+                                                     48,
+                                                     -0.5,
+                                                     -48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001014",
+                                         "yawDeg":  192.8,
+                                         "pos":  [
+                                                     42.3,
+                                                     0,
+                                                     -45.25
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001015",
+                                         "yawDeg":  151.8,
+                                         "pos":  [
+                                                     48.02,
+                                                     0,
+                                                     -43.55
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001016",
+                                         "yawDeg":  81.5,
+                                         "pos":  [
+                                                     40.05,
+                                                     0,
+                                                     -56.45
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      1,
+                                      -2
+                                  ],
+                        "localId":  "000203",
+                        "editorId":  "WsTestCell_1_-2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001017",
+                                         "pos":  [
+                                                     80,
+                                                     -0.5,
+                                                     -48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001018",
+                                         "yawDeg":  212.5,
+                                         "pos":  [
+                                                     76.07,
+                                                     0,
+                                                     -50.96
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001019",
+                                         "yawDeg":  82.1,
+                                         "pos":  [
+                                                     69.72,
+                                                     0,
+                                                     -36.53
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00101A",
+                                         "yawDeg":  4.3,
+                                         "pos":  [
+                                                     75.69,
+                                                     0,
+                                                     -40.17
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00101B",
+                                         "yawDeg":  176.5,
+                                         "pos":  [
+                                                     84.51,
+                                                     0,
+                                                     -43.9
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00101C",
+                                         "yawDeg":  355,
+                                         "pos":  [
+                                                     79.15,
+                                                     0,
+                                                     -39.97
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00101D",
+                                         "pos":  [
+                                                     68,
+                                                     0,
+                                                     -60
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "00101E",
+                                         "pos":  [
+                                                     92,
+                                                     0,
+                                                     -36
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      2,
+                                      -2
+                                  ],
+                        "localId":  "000204",
+                        "editorId":  "WsTestCell_2_-2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00101F",
+                                         "pos":  [
+                                                     -48,
+                                                     -0.5,
+                                                     -16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001020",
+                                         "yawDeg":  115.7,
+                                         "pos":  [
+                                                     -52.7,
+                                                     0,
+                                                     -11.66
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001021",
+                                         "yawDeg":  336.2,
+                                         "pos":  [
+                                                     -42.84,
+                                                     0,
+                                                     -24.76
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001022",
+                                         "yawDeg":  91.7,
+                                         "pos":  [
+                                                     -52.74,
+                                                     0,
+                                                     -9.18
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001023",
+                                         "yawDeg":  270.6,
+                                         "pos":  [
+                                                     -52.38,
+                                                     0,
+                                                     -20.4
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001024",
+                                         "yawDeg":  236.6,
+                                         "pos":  [
+                                                     -37.69,
+                                                     0,
+                                                     -13.93
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -2,
+                                      -1
+                                  ],
+                        "localId":  "000205",
+                        "editorId":  "WsTestCell_-2_-1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001025",
+                                         "pos":  [
+                                                     -16,
+                                                     -0.5,
+                                                     -16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001026",
+                                         "yawDeg":  142,
+                                         "pos":  [
+                                                     -15.59,
+                                                     0,
+                                                     -25.1
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001027",
+                                         "yawDeg":  86.1,
+                                         "pos":  [
+                                                     -20.41,
+                                                     0,
+                                                     -14.1
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001028",
+                                         "pos":  [
+                                                     -28,
+                                                     0,
+                                                     -28
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001029",
+                                         "pos":  [
+                                                     -4,
+                                                     0,
+                                                     -4
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -1,
+                                      -1
+                                  ],
+                        "localId":  "000206",
+                        "editorId":  "WsTestCell_-1_-1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00102A",
+                                         "pos":  [
+                                                     16,
+                                                     -0.5,
+                                                     -16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00102B",
+                                         "yawDeg":  298.4,
+                                         "pos":  [
+                                                     9.75,
+                                                     0,
+                                                     -10.77
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00102C",
+                                         "yawDeg":  52.4,
+                                         "pos":  [
+                                                     10.72,
+                                                     0,
+                                                     -10.43
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      0,
+                                      -1
+                                  ],
+                        "localId":  "000207",
+                        "editorId":  "WsTestCell_0_-1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00102D",
+                                         "pos":  [
+                                                     48,
+                                                     -0.5,
+                                                     -16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00102E",
+                                         "yawDeg":  295.7,
+                                         "pos":  [
+                                                     38.49,
+                                                     0,
+                                                     -15.55
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00102F",
+                                         "yawDeg":  48.7,
+                                         "pos":  [
+                                                     41.26,
+                                                     0,
+                                                     -20.15
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001030",
+                                         "pos":  [
+                                                     36,
+                                                     0,
+                                                     -28
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001031",
+                                         "pos":  [
+                                                     60,
+                                                     0,
+                                                     -4
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      1,
+                                      -1
+                                  ],
+                        "localId":  "000208",
+                        "editorId":  "WsTestCell_1_-1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001032",
+                                         "pos":  [
+                                                     80,
+                                                     -0.5,
+                                                     -16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001033",
+                                         "yawDeg":  322,
+                                         "pos":  [
+                                                     85.22,
+                                                     0,
+                                                     -21.22
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001034",
+                                         "yawDeg":  13.6,
+                                         "pos":  [
+                                                     87.49,
+                                                     0,
+                                                     -18.71
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001035",
+                                         "yawDeg":  186.2,
+                                         "pos":  [
+                                                     75.18,
+                                                     0,
+                                                     -15.12
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001036",
+                                         "yawDeg":  135.6,
+                                         "pos":  [
+                                                     88.25,
+                                                     0,
+                                                     -9.87
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001037",
+                                         "yawDeg":  146.9,
+                                         "pos":  [
+                                                     89.34,
+                                                     0,
+                                                     -23.53
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      2,
+                                      -1
+                                  ],
+                        "localId":  "000209",
+                        "editorId":  "WsTestCell_2_-1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001038",
+                                         "pos":  [
+                                                     -48,
+                                                     -0.5,
+                                                     16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001039",
+                                         "yawDeg":  329.5,
+                                         "pos":  [
+                                                     -53.07,
+                                                     0,
+                                                     21.33
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00103A",
+                                         "yawDeg":  106.3,
+                                         "pos":  [
+                                                     -37.56,
+                                                     0,
+                                                     5
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00103B",
+                                         "yawDeg":  207.9,
+                                         "pos":  [
+                                                     -41.38,
+                                                     0,
+                                                     6.55
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00103C",
+                                         "yawDeg":  41.8,
+                                         "pos":  [
+                                                     -54.62,
+                                                     0,
+                                                     10.52
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00103D",
+                                         "pos":  [
+                                                     -60,
+                                                     0,
+                                                     4
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "00103E",
+                                         "pos":  [
+                                                     -36,
+                                                     0,
+                                                     28
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -2,
+                                      0
+                                  ],
+                        "localId":  "00020A",
+                        "editorId":  "WsTestCell_-2_0",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00103F",
+                                         "pos":  [
+                                                     -16,
+                                                     -0.5,
+                                                     16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001040",
+                                         "yawDeg":  354.2,
+                                         "pos":  [
+                                                     -14.08,
+                                                     0,
+                                                     20.6
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001041",
+                                         "yawDeg":  60.8,
+                                         "pos":  [
+                                                     -24.38,
+                                                     0,
+                                                     12.62
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001042",
+                                         "yawDeg":  77.9,
+                                         "pos":  [
+                                                     -7.24,
+                                                     0,
+                                                     27.4
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001043",
+                                         "yawDeg":  281,
+                                         "pos":  [
+                                                     -7.92,
+                                                     0,
+                                                     18.45
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001044",
+                                         "yawDeg":  287.7,
+                                         "pos":  [
+                                                     -12.13,
+                                                     0,
+                                                     6.26
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -1,
+                                      0
+                                  ],
+                        "localId":  "00020B",
+                        "editorId":  "WsTestCell_-1_0",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001045",
+                                         "pos":  [
+                                                     16,
+                                                     -0.5,
+                                                     16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001046",
+                                         "yawDeg":  18.8,
+                                         "pos":  [
+                                                     24.91,
+                                                     0,
+                                                     19.86
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001047",
+                                         "yawDeg":  15.3,
+                                         "pos":  [
+                                                     12.79,
+                                                     0,
+                                                     20.23
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001048",
+                                         "yawDeg":  307.8,
+                                         "pos":  [
+                                                     26.9,
+                                                     0,
+                                                     24.25
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001049",
+                                         "pos":  [
+                                                     4,
+                                                     0,
+                                                     4
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "00104A",
+                                         "pos":  [
+                                                     28,
+                                                     0,
+                                                     28
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      0,
+                                      0
+                                  ],
+                        "localId":  "00020C",
+                        "editorId":  "TestCell",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00104B",
+                                         "pos":  [
+                                                     48,
+                                                     -0.5,
+                                                     16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00104C",
+                                         "yawDeg":  354.2,
+                                         "pos":  [
+                                                     49.92,
+                                                     0,
+                                                     20.6
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00104D",
+                                         "yawDeg":  60.8,
+                                         "pos":  [
+                                                     39.62,
+                                                     0,
+                                                     12.62
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00104E",
+                                         "yawDeg":  77.9,
+                                         "pos":  [
+                                                     56.76,
+                                                     0,
+                                                     27.4
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00104F",
+                                         "yawDeg":  281,
+                                         "pos":  [
+                                                     56.08,
+                                                     0,
+                                                     18.45
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001050",
+                                         "yawDeg":  287.7,
+                                         "pos":  [
+                                                     51.87,
+                                                     0,
+                                                     6.26
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      1,
+                                      0
+                                  ],
+                        "localId":  "00020D",
+                        "editorId":  "WsTestCell_1_0",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001051",
+                                         "pos":  [
+                                                     80,
+                                                     -0.5,
+                                                     16
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001052",
+                                         "yawDeg":  329.5,
+                                         "pos":  [
+                                                     74.93,
+                                                     0,
+                                                     21.33
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001053",
+                                         "yawDeg":  106.3,
+                                         "pos":  [
+                                                     90.44,
+                                                     0,
+                                                     5
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001054",
+                                         "yawDeg":  207.9,
+                                         "pos":  [
+                                                     86.62,
+                                                     0,
+                                                     6.55
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001055",
+                                         "yawDeg":  41.8,
+                                         "pos":  [
+                                                     73.38,
+                                                     0,
+                                                     10.52
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001056",
+                                         "pos":  [
+                                                     68,
+                                                     0,
+                                                     4
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001057",
+                                         "pos":  [
+                                                     92,
+                                                     0,
+                                                     28
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      2,
+                                      0
+                                  ],
+                        "localId":  "00020E",
+                        "editorId":  "WsTestCell_2_0",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001058",
+                                         "pos":  [
+                                                     -48,
+                                                     -0.5,
+                                                     48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001059",
+                                         "yawDeg":  115.7,
+                                         "pos":  [
+                                                     -52.7,
+                                                     0,
+                                                     52.34
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00105A",
+                                         "yawDeg":  336.2,
+                                         "pos":  [
+                                                     -42.84,
+                                                     0,
+                                                     39.24
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00105B",
+                                         "yawDeg":  91.7,
+                                         "pos":  [
+                                                     -52.74,
+                                                     0,
+                                                     54.82
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00105C",
+                                         "yawDeg":  270.6,
+                                         "pos":  [
+                                                     -52.38,
+                                                     0,
+                                                     43.6
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00105D",
+                                         "yawDeg":  236.6,
+                                         "pos":  [
+                                                     -37.69,
+                                                     0,
+                                                     50.07
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -2,
+                                      1
+                                  ],
+                        "localId":  "00020F",
+                        "editorId":  "WsTestCell_-2_1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00105E",
+                                         "pos":  [
+                                                     -16,
+                                                     -0.5,
+                                                     48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00105F",
+                                         "yawDeg":  295.7,
+                                         "pos":  [
+                                                     -25.51,
+                                                     0,
+                                                     48.45
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001060",
+                                         "yawDeg":  48.7,
+                                         "pos":  [
+                                                     -22.74,
+                                                     0,
+                                                     43.85
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001061",
+                                         "pos":  [
+                                                     -28,
+                                                     0,
+                                                     36
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001062",
+                                         "pos":  [
+                                                     -4,
+                                                     0,
+                                                     60
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -1,
+                                      1
+                                  ],
+                        "localId":  "000210",
+                        "editorId":  "WsTestCell_-1_1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001063",
+                                         "pos":  [
+                                                     16,
+                                                     -0.5,
+                                                     48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001064",
+                                         "yawDeg":  298.4,
+                                         "pos":  [
+                                                     9.75,
+                                                     0,
+                                                     53.23
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001065",
+                                         "yawDeg":  52.4,
+                                         "pos":  [
+                                                     10.72,
+                                                     0,
+                                                     53.57
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      0,
+                                      1
+                                  ],
+                        "localId":  "000211",
+                        "editorId":  "WsTestCell_0_1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001066",
+                                         "pos":  [
+                                                     48,
+                                                     -0.5,
+                                                     48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001067",
+                                         "yawDeg":  142,
+                                         "pos":  [
+                                                     48.41,
+                                                     0,
+                                                     38.9
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001068",
+                                         "yawDeg":  86.1,
+                                         "pos":  [
+                                                     43.59,
+                                                     0,
+                                                     49.9
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001069",
+                                         "pos":  [
+                                                     36,
+                                                     0,
+                                                     36
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "00106A",
+                                         "pos":  [
+                                                     60,
+                                                     0,
+                                                     60
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      1,
+                                      1
+                                  ],
+                        "localId":  "000212",
+                        "editorId":  "WsTestCell_1_1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00106B",
+                                         "pos":  [
+                                                     80,
+                                                     -0.5,
+                                                     48
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00106C",
+                                         "yawDeg":  322,
+                                         "pos":  [
+                                                     85.22,
+                                                     0,
+                                                     42.78
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00106D",
+                                         "yawDeg":  13.6,
+                                         "pos":  [
+                                                     87.49,
+                                                     0,
+                                                     45.29
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00106E",
+                                         "yawDeg":  186.2,
+                                         "pos":  [
+                                                     75.18,
+                                                     0,
+                                                     48.88
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00106F",
+                                         "yawDeg":  135.6,
+                                         "pos":  [
+                                                     88.25,
+                                                     0,
+                                                     54.13
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001070",
+                                         "yawDeg":  146.9,
+                                         "pos":  [
+                                                     89.34,
+                                                     0,
+                                                     40.47
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      2,
+                                      1
+                                  ],
+                        "localId":  "000213",
+                        "editorId":  "WsTestCell_2_1",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001071",
+                                         "pos":  [
+                                                     -48,
+                                                     -0.5,
+                                                     80
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001072",
+                                         "yawDeg":  212.5,
+                                         "pos":  [
+                                                     -51.93,
+                                                     0,
+                                                     77.04
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001073",
+                                         "yawDeg":  82.1,
+                                         "pos":  [
+                                                     -58.28,
+                                                     0,
+                                                     91.47
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001074",
+                                         "yawDeg":  4.3,
+                                         "pos":  [
+                                                     -52.31,
+                                                     0,
+                                                     87.83
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001075",
+                                         "yawDeg":  176.5,
+                                         "pos":  [
+                                                     -43.49,
+                                                     0,
+                                                     84.1
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001076",
+                                         "yawDeg":  355,
+                                         "pos":  [
+                                                     -48.85,
+                                                     0,
+                                                     88.03
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001077",
+                                         "pos":  [
+                                                     -60,
+                                                     0,
+                                                     68
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001078",
+                                         "pos":  [
+                                                     -36,
+                                                     0,
+                                                     92
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -2,
+                                      2
+                                  ],
+                        "localId":  "000214",
+                        "editorId":  "WsTestCell_-2_2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001079",
+                                         "pos":  [
+                                                     -16,
+                                                     -0.5,
+                                                     80
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00107A",
+                                         "yawDeg":  346.4,
+                                         "pos":  [
+                                                     -7.61,
+                                                     0,
+                                                     68.3
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00107B",
+                                         "yawDeg":  114.4,
+                                         "pos":  [
+                                                     -18.31,
+                                                     0,
+                                                     78.4
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00107C",
+                                         "yawDeg":  347,
+                                         "pos":  [
+                                                     -23.87,
+                                                     0,
+                                                     77.48
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      -1,
+                                      2
+                                  ],
+                        "localId":  "000215",
+                        "editorId":  "WsTestCell_-1_2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "00107D",
+                                         "pos":  [
+                                                     16,
+                                                     -0.5,
+                                                     80
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00107E",
+                                         "yawDeg":  217.9,
+                                         "pos":  [
+                                                     18.59,
+                                                     0,
+                                                     86.59
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00107F",
+                                         "yawDeg":  89.6,
+                                         "pos":  [
+                                                     8.66,
+                                                     0,
+                                                     86.9
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001080",
+                                         "yawDeg":  286.4,
+                                         "pos":  [
+                                                     8.98,
+                                                     0,
+                                                     86.35
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001081",
+                                         "yawDeg":  29,
+                                         "pos":  [
+                                                     11.78,
+                                                     0,
+                                                     86.22
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001082",
+                                         "yawDeg":  58.1,
+                                         "pos":  [
+                                                     13.11,
+                                                     0,
+                                                     75.31
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001083",
+                                         "pos":  [
+                                                     4,
+                                                     0,
+                                                     68
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "001084",
+                                         "pos":  [
+                                                     28,
+                                                     0,
+                                                     92
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      0,
+                                      2
+                                  ],
+                        "localId":  "000216",
+                        "editorId":  "WsTestCell_0_2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001085",
+                                         "pos":  [
+                                                     48,
+                                                     -0.5,
+                                                     80
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "001086",
+                                         "yawDeg":  346.4,
+                                         "pos":  [
+                                                     56.39,
+                                                     0,
+                                                     68.3
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001087",
+                                         "yawDeg":  114.4,
+                                         "pos":  [
+                                                     45.69,
+                                                     0,
+                                                     78.4
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "001088",
+                                         "yawDeg":  347,
+                                         "pos":  [
+                                                     40.13,
+                                                     0,
+                                                     77.48
+                                                 ],
+                                         "base":  "StcCrate"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      1,
+                                      2
+                                  ],
+                        "localId":  "000217",
+                        "editorId":  "WsTestCell_1_2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    },
+                    {
+                        "refs":  [
+                                     {
+                                         "localId":  "001089",
+                                         "pos":  [
+                                                     80,
+                                                     -0.5,
+                                                     80
+                                                 ],
+                                         "base":  "StcSlab32"
+                                     },
+                                     {
+                                         "localId":  "00108A",
+                                         "yawDeg":  265.1,
+                                         "pos":  [
+                                                     71.9,
+                                                     0,
+                                                     81.94
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00108B",
+                                         "yawDeg":  156.9,
+                                         "pos":  [
+                                                     74.38,
+                                                     0,
+                                                     79.58
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00108C",
+                                         "yawDeg":  193.3,
+                                         "pos":  [
+                                                     75.53,
+                                                     0,
+                                                     75.96
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00108D",
+                                         "yawDeg":  266.6,
+                                         "pos":  [
+                                                     85.78,
+                                                     0,
+                                                     81.15
+                                                 ],
+                                         "base":  "StcCrate"
+                                     },
+                                     {
+                                         "localId":  "00108E",
+                                         "pos":  [
+                                                     68,
+                                                     0,
+                                                     68
+                                                 ],
+                                         "base":  "StcPillar"
+                                     },
+                                     {
+                                         "localId":  "00108F",
+                                         "pos":  [
+                                                     92,
+                                                     0,
+                                                     92
+                                                 ],
+                                         "base":  "StcPillar"
+                                     }
+                                 ],
+                        "version":  1,
+                        "coord":  [
+                                      2,
+                                      2
+                                  ],
+                        "localId":  "000218",
+                        "editorId":  "WsTestCell_2_2",
+                        "type":  "Cell",
+                        "worldspace":  "WsTest"
+                    }
+                ],
+    "comment":  "Generated test worldspace: 5x5 cells, cellSize 32, deterministic scatter.",
+    "file":  "WorldTest.json"
+}

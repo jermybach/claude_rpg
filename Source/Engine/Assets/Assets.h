@@ -46,6 +46,9 @@ struct MeshAsset {
         const TextureAsset* pTexture = nullptr;   // null = untextured
     };
     TArray<SubMesh> subMeshes;
+    // CPU positions kept for physics cooking + future navmesh bake (docs/03 §11).
+    TArray<Vec3> collisionVerts;
+    TArray<u32>  collisionIndices;
     EAssetState State() const { return EAssetState(state.Load()); }
 };
 
@@ -62,6 +65,7 @@ public:
 
     void WaitAll();                               // boot/loading-screen barrier
     TextureHandle Placeholder() const { return m_hPlaceholder; }
+    bool IsRunning() const { return m_bRunning; }  // false in headless tests — factories skip render parts
 
 private:
     struct Request {
