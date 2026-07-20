@@ -59,7 +59,14 @@ public:
 
     bool LoadFromRecords();                   // ModDB must be loaded; rebuilds everything
     bool Coc(Name cellEditorId);              // center-on-cell: switch worldspace + queue teleport
-    bool ConsumeTeleport(Vec3& outPos);       // client applies to camera/player
+    bool ConsumeTeleport(Vec3& outPos, f32* pOutRadYaw = nullptr);   // client applies to player
+
+    // Player pressed E on an interactable. Doors begin a fade transition:
+    // fade to black -> swap worldspace + queue teleport -> fade back in.
+    void Activate(Actor& actor);
+    void UpdateTransition(f32 secDt);         // client ticks this every frame
+    f32  FadeAlpha() const { return m_fFade; }
+    bool IsTransitioning() const { return m_eTransition != ETransition::None; }
 
     void UpdateStreaming(Vec3 focusPos);      // load ring around focus, unload outside
     void SubmitDraws(RenderSystem& render, PipelineHandle hPipe);
@@ -75,9 +82,24 @@ private:
     void UnloadCell(Cell& cell);
     void AttachPhysicsBodies();               // polls Ready meshes on loaded actors
     void SetActive(Worldspace* pWorldspace);
+    bool TeleportToCell(Name cellEditorId, Vec3 pos, f32 radYaw);
+
+    // FEEL: door fade timing (docs/03 §6 "seamless" transitions). Assets for
+    // small interiors are usually resident, so short fades read as seamless.
+    static constexpr f32 kSecFadeOut = 0.28f;   // FEEL: fade-to-black duration
+    static constexpr f32 kSecFadeIn  = 0.30f;   // FEEL: fade-back duration after the swap
+
+    enum class ETransition : u8 { None, FadeOut, FadeIn };
 
     TArray<Worldspace*> m_worldspaces;
     Worldspace* m_pActive = nullptr;
     bool m_bTeleportPending = false;
     Vec3 m_teleportPos;
+    f32  m_radTeleportYaw = 0;
+
+    ETransition m_eTransition = ETransition::None;
+    f32  m_fFade = 0;                          // 0 = clear, 1 = black
+    Name m_transitionCell;
+    Vec3 m_transitionPos;
+    f32  m_degTransitionYaw = 0;
 };

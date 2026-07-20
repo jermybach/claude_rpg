@@ -20,3 +20,13 @@ struct RenderPart {
 struct PhysicsPart {
     PhysBodyHandle hBody;
 };
+
+// Doors, buttons, containers. v1 = door teleports (docs/03 §6 seamless feel);
+// container loot joins at D11 with InventoryPart.
+struct UsablePart {
+    Name strPrompt;              // "Open", "Use" — HUD prompt text (D17)
+    bool bTeleport = false;
+    Name teleportCell;           // target cell editorId (any worldspace)
+    Vec3 teleportPos;            // world position in the target worldspace
+    f32  degTeleportYaw = 0;     // facing after arrival
+};

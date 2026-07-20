@@ -37,6 +37,16 @@ VSOut VSMain(VSIn i) { VSOut o; o.pos = mul(float4(i.pos, 1), g_viewProj); o.col
 float4 PSMain(VSOut i) : SV_Target { return i.color; }
 )";
 
+// Fullscreen fade overlay: SV_VertexID triangle, no vertex buffer, alpha in c0.
+static const char* kszFadeShader = R"(
+cbuffer FadeCB : register(b0) { float4 g_fade; }
+float4 VSMain(uint id : SV_VertexID) : SV_Position {
+    float2 uv = float2((id << 1) & 2, id & 2);
+    return float4(uv * float2(2, -2) + float2(-1, 1), 0, 1);
+}
+float4 PSMain() : SV_Target { return float4(0, 0, 0, g_fade.x); }
+)";
+
 template <typename T>
 static void SafeRelease(T*& p)
 {
@@ -80,6 +90,11 @@ private:
     ID3D11RasterizerState*   m_pRaster = nullptr;
     ID3D11DepthStencilState* m_pDepthState = nullptr;
     ID3D11SamplerState*      m_pSampler = nullptr;
+    ID3D11VertexShader*      m_pFadeVs = nullptr;
+    ID3D11PixelShader*       m_pFadePs = nullptr;
+    ID3D11Buffer*            m_pFadeCb = nullptr;
+    ID3D11BlendState*        m_pAlphaBlend = nullptr;
+    ID3D11DepthStencilState* m_pNoDepth = nullptr;
     u32 m_cLineVbCapacity = 0;
 
     // Handle slot arrays: handle = index + 1. Engine-lifetime resources in the
@@ -138,6 +153,11 @@ bool D3D11Device::Init(HWND hwnd, u32 cx, u32 cy)
 D3D11Device::~D3D11Device()
 {
     if (m_pCtx) m_pCtx->ClearState();
+    SafeRelease(m_pNoDepth);
+    SafeRelease(m_pAlphaBlend);
+    SafeRelease(m_pFadeCb);
+    SafeRelease(m_pFadePs);
+    SafeRelease(m_pFadeVs);
     for (u32 i = 0; i < m_buffers.Count(); ++i) SafeRelease(m_buffers[i]);
     for (u32 i = 0; i < m_textures.Count(); ++i) SafeRelease(m_textures[i]);
     for (u32 i = 0; i < m_pipelines.Count(); ++i) SafeRelease(m_pipelines[i].pLayout);
@@ -256,8 +276,41 @@ bool D3D11Device::CreateCommonState()
     sd.MaxLOD = D3D11_FLOAT32_MAX;
     m_pDevice->CreateSamplerState(&sd, &m_pSampler);
 
+    // Fade overlay pipeline (fullscreen triangle, alpha blend, depth off).
+    hr = D3DCompile(kszFadeShader, strlen(kszFadeShader), "fade", nullptr, nullptr,
+                    "VSMain", "vs_5_0", 0, 0, &pVsBlob, &pError);
+    if (SUCCEEDED(hr))
+        m_pDevice->CreateVertexShader(pVsBlob->GetBufferPointer(), pVsBlob->GetBufferSize(), nullptr, &m_pFadeVs);
+    SafeRelease(pError);
+    SafeRelease(pVsBlob);
+    hr = D3DCompile(kszFadeShader, strlen(kszFadeShader), "fade", nullptr, nullptr,
+                    "PSMain", "ps_5_0", 0, 0, &pPsBlob, &pError);
+    if (SUCCEEDED(hr))
+        m_pDevice->CreatePixelShader(pPsBlob->GetBufferPointer(), pPsBlob->GetBufferSize(), nullptr, &m_pFadePs);
+    SafeRelease(pError);
+    SafeRelease(pPsBlob);
+
+    cbd.ByteWidth = 16;
+    m_pDevice->CreateBuffer(&cbd, nullptr, &m_pFadeCb);
+
+    D3D11_BLEND_DESC bld = {};
+    bld.RenderTarget[0].BlendEnable = TRUE;
+    bld.RenderTarget[0].SrcBlend = D3D11_BLEND_SRC_ALPHA;
+    bld.RenderTarget[0].DestBlend = D3D11_BLEND_INV_SRC_ALPHA;
+    bld.RenderTarget[0].BlendOp = D3D11_BLEND_OP_ADD;
+    bld.RenderTarget[0].SrcBlendAlpha = D3D11_BLEND_ONE;
+    bld.RenderTarget[0].DestBlendAlpha = D3D11_BLEND_ZERO;
+    bld.RenderTarget[0].BlendOpAlpha = D3D11_BLEND_OP_ADD;
+    bld.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
+    m_pDevice->CreateBlendState(&bld, &m_pAlphaBlend);
+
+    dsd.DepthEnable = FALSE;
+    dsd.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+    m_pDevice->CreateDepthStencilState(&dsd, &m_pNoDepth);
+
     return m_pLineVs && m_pLinePs && m_pLineLayout && m_pFrameCb && m_pObjectCb
-        && m_pRaster && m_pDepthState && m_pSampler;
+        && m_pRaster && m_pDepthState && m_pSampler
+        && m_pFadeVs && m_pFadePs && m_pFadeCb && m_pAlphaBlend && m_pNoDepth;
 }
 
 // ---- resource creation (ID3D11Device methods are free-threaded; the sim
@@ -477,6 +530,25 @@ void D3D11Device::Submit(const RenderFrame& frame)
 
     DrawPackets(frame);
     DrawLines(frame);
+
+    if (frame.fadeAlpha > 0.001f) {
+        D3D11_MAPPED_SUBRESOURCE map;
+        if (SUCCEEDED(m_pCtx->Map(m_pFadeCb, 0, D3D11_MAP_WRITE_DISCARD, 0, &map))) {
+            f32 aFade[4] = { frame.fadeAlpha, 0, 0, 0 };
+            memcpy(map.pData, aFade, sizeof(aFade));
+            m_pCtx->Unmap(m_pFadeCb, 0);
+        }
+        const f32 aBlendFactor[4] = { 0, 0, 0, 0 };
+        m_pCtx->IASetInputLayout(nullptr);
+        m_pCtx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        m_pCtx->VSSetShader(m_pFadeVs, nullptr, 0);
+        m_pCtx->PSSetShader(m_pFadePs, nullptr, 0);
+        m_pCtx->PSSetConstantBuffers(0, 1, &m_pFadeCb);
+        m_pCtx->OMSetBlendState(m_pAlphaBlend, aBlendFactor, 0xFFFFFFFF);
+        m_pCtx->OMSetDepthStencilState(m_pNoDepth, 0);
+        m_pCtx->Draw(3, 0);
+        m_pCtx->OMSetBlendState(nullptr, aBlendFactor, 0xFFFFFFFF);
+    }
 
     m_pSwapChain->Present(UINT(Max(g_cvVsync.GetInt(), 0)), 0);
 }

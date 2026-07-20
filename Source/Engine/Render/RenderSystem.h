@@ -34,6 +34,7 @@ public:
     // -- sim thread only --
     void BeginFrame(const Mat44& matView, const Mat44& matProj, u32 cxViewport, u32 cyViewport);
     void SetFrameEnv(Vec3 camPos, Vec3 fogColor, f32 fogDensity);
+    void SetFade(f32 fadeAlpha);
     void AddMesh(const DrawPacket& packet);
     void AddLine(Vec3 a, Vec3 b, u32 rgba);
     void AddWireBox(const Mat44& xform, Vec3 halfExtents, u32 rgba);
@@ -50,6 +51,7 @@ private:
         Vec3  camPos;
         Vec3  fogColor{ 0.09f, 0.105f, 0.13f };
         f32   fogDensity = 0;
+        f32   fadeAlpha = 0;
         TArray<DrawPacket> packets;
         TArray<DebugLineVert> lineVerts;
     };

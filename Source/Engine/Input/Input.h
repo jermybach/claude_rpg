@@ -24,6 +24,21 @@
 inline constexpr u32 kcScancodes = 512;
 inline constexpr u32 kcMouseButtons = 5;
 
+// Scancode constants for engine/game code. Values are USB HID usage ids —
+// identical to SDL scancodes by design, so the client's SDL pump needs no
+// translation table and Game never includes SDL headers.
+namespace Key {
+    inline constexpr u32 A = 4, B = 5, C = 6, D = 7, E = 8, F = 9, Q = 20, R = 21, S = 22, W = 26;
+    inline constexpr u32 Num1 = 30, Num9 = 38;          // 1..9 are contiguous
+    inline constexpr u32 Space = 44, Tab = 43, Grave = 53;
+    inline constexpr u32 F5 = 62, F9 = 66;
+    inline constexpr u32 LCtrl = 224, LShift = 225;
+}
+// Mouse button indices as fed by the client pump (SDL button - 1).
+namespace MouseBtn {
+    inline constexpr u32 Left = 0, Middle = 1, Right = 2;
+}
+
 enum class EActionTrigger : u8 { Pressed, Released, Held, Axis1D, Axis2D };
 
 struct InputBinding {

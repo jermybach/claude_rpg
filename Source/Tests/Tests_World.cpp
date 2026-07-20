@@ -1,5 +1,6 @@
 #include "Tests/TestFramework.h"
 #include "Engine/World/World.h"
+#include "Engine/Actor/Parts.h"
 #include "Engine/Physics/Physics.h"
 #include "Engine/Data/ModDB.h"
 #include "Engine/Console/Console.h"
@@ -16,7 +17,7 @@ TEST(World_StreamingRing)
     CHECK(ModDB::Get().LoadAll(SDLRPG_SOURCE_DIR "/Data"));
     WorldDB& world = WorldDB::Get();
     CHECK(world.LoadFromRecords());
-    CHECK(world.WorldspaceCount() == 1);
+    CHECK(world.WorldspaceCount() == 2);   // WsTest + WsShack01 interior
 
     // coc via the console path (proves command registration end-to-end)
     CHECK(Console::FindCommand("coc") != nullptr);
@@ -59,4 +60,54 @@ TEST(World_StreamingRing)
     CHECK(world.ActivePhysics()->BodyCount() == 0);   // no meshes -> no bodies (headless)
     RayHit hit = world.ActivePhysics()->RayCast({ 0, 10, 0 }, { 0, -10, 0 });
     CHECK(!hit.bHit);                             // empty world: clean miss, no crash
+}
+
+TEST(World_DoorTransition)
+{
+    // Self-sufficient: test registration is LIFO, so never rely on another
+    // test having loaded the fixture first.
+    CHECK(ModDB::Get().LoadAll(SDLRPG_SOURCE_DIR "/Data"));
+    WorldDB& world = WorldDB::Get();
+    CHECK(world.LoadFromRecords());
+    Console::Exec("coc TestCell");
+    Vec3 pos;
+    CHECK(world.ConsumeTeleport(pos));
+    world.UpdateStreaming(pos);
+
+    // Find the shack door among the loaded actors (headless spawn has parts).
+    Actor* pDoor = nullptr;
+    Worldspace* pWs = world.Active();
+    for (u32 iCell = 0; iCell < pWs->m_cells.Count() && !pDoor; ++iCell) {
+        Cell& cell = pWs->m_cells[iCell];
+        if (!cell.bLoaded) continue;
+        for (u32 i = 0; i < cell.actors.Count(); ++i)
+            if (cell.actors[i]->pUsable) { pDoor = cell.actors[i]; break; }
+    }
+    CHECK(pDoor != nullptr);
+    CHECK(pDoor->eKind == EActorKind::Door);
+    CHECK(pDoor->pUsable->bTeleport);
+
+    // Activate -> fade out -> swap at black -> fade in.
+    world.Activate(*pDoor);
+    CHECK(world.IsTransitioning());
+    for (u32 i = 0; i < 60 && world.IsTransitioning(); ++i) {
+        world.UpdateTransition(1.0f / 60.0f);
+        if (world.FadeAlpha() >= 1.0f) break;
+    }
+    CHECK(world.Active()->m_name == Name(StringView("WsShack01")));   // swapped at black
+
+    f32 radYaw = 0;
+    CHECK(world.ConsumeTeleport(pos, &radYaw));
+    CHECK(pos.x > 990.0f && pos.x < 1010.0f);     // shack interior position
+    CHECK(radYaw > 3.0f);                         // 180 degrees facing back into the room
+
+    // Interior worldspace loads whole on streaming
+    world.UpdateStreaming(pos);
+    CHECK(world.LoadedActorCount() >= 5);         // slab, crates, pillar, exit door
+
+    // Fade completes back to clear
+    for (u32 i = 0; i < 120 && world.IsTransitioning(); ++i)
+        world.UpdateTransition(1.0f / 60.0f);
+    CHECK(!world.IsTransitioning());
+    CHECK(world.FadeAlpha() == 0.0f);
 }

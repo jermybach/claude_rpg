@@ -20,8 +20,9 @@ Actor* ActorFactory::SpawnFromRef(const RefSpawn& ref, PhysicsWorld* pPhysics)
     pActor->xform = ref.xform;
 
     switch (pBase->eType) {
-        case ERecordType::Static: {
-            pActor->eKind = EActorKind::Static;
+        case ERecordType::Static:
+        case ERecordType::Door: {
+            pActor->eKind = pBase->eType == ERecordType::Door ? EActorKind::Door : EActorKind::Static;
             if (pBase->payload.Find("bCollision").AsBool(true))
                 pActor->flags |= kActorFlagCollision;
             StringView svMesh = pBase->payload.Find("mesh").AsString();
@@ -29,6 +30,19 @@ Actor* ActorFactory::SpawnFromRef(const RefSpawn& ref, PhysicsWorld* pPhysics)
                 auto* pRender = MemNew<RenderPart>(EMemTag::Actor);
                 pRender->pMesh = AssetDB::Get().LoadMesh(svMesh);
                 pActor->pRender = pRender;
+            }
+            if (pBase->eType == ERecordType::Door) {
+                auto* pUsable = MemNew<UsablePart>(EMemTag::Actor);
+                pUsable->strPrompt = Name(pBase->payload.Find("prompt").AsString("Open"));
+                JsonValue teleport = pBase->payload.Find("teleport");
+                if (teleport.IsObject()) {
+                    pUsable->bTeleport = true;
+                    pUsable->teleportCell = Name(teleport.Find("cell").AsString());
+                    JsonValue pos = teleport.Find("pos");
+                    pUsable->teleportPos = { f32(pos.At(0).AsF64()), f32(pos.At(1).AsF64()), f32(pos.At(2).AsF64()) };
+                    pUsable->degTeleportYaw = f32(teleport.Find("yawDeg").AsF64(0));
+                }
+                pActor->pUsable = pUsable;
             }
             // Collision body attaches once the mesh is Ready (needs CPU geometry) —
             // WorldDB::AttachPhysicsBodies polls during streaming (D9).
@@ -53,5 +67,6 @@ void ActorFactory::Destroy(Actor* pActor, PhysicsWorld* pPhysics)
         MemDelete(pActor->pPhysics);
     }
     if (pActor->pRender) MemDelete(pActor->pRender);
+    if (pActor->pUsable) MemDelete(pActor->pUsable);
     MemDelete(pActor);
 }

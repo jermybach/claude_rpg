@@ -12,6 +12,7 @@
 #include "Engine/Render/RenderSystem.h"
 #include "Engine/Render/ShaderCook.h"
 #include "Engine/World/World.h"
+#include "Game/Player/PlayerController.h"
 
 #ifdef SDLRPG_HAS_SDL
 #include <SDL3/SDL.h>
@@ -47,38 +48,8 @@ CONVAR_FLOAT(g_cvFogG, "r_fog_g", 0.105f, kConFlagArchive, "Fog/clear color gree
 CONVAR_FLOAT(g_cvFogB, "r_fog_b", 0.13f, kConFlagArchive, "Fog/clear color blue (0-1)");
 CONVAR_INT(g_cvPhysDebug, "phys_debug", 0, kConFlagNone, "Draw collision wireframes");
 
-// Free-fly debug camera (docs/06 D6). The real player controller lands at D10.
-struct FlyCamera {
-    Vec3 pos{ 10.0f, 4.5f, 14.0f };
-    f32  radYaw = 0.6f;        // facing scene center from the +X/+Z corner
-    f32  radPitch = -0.22f;
-
-    Vec3 Forward() const
-    {
-        f32 cp = cosf(radPitch);
-        return { -sinf(radYaw) * cp, sinf(radPitch), -cosf(radYaw) * cp };
-    }
-
-    void Update(InputSystem& input, f32 dt, bool bLook)
-    {
-        if (bLook) {
-            Vec2 d = input.MouseDelta();
-            radYaw -= d.x * 0.0032f;
-            radPitch = Clamp(radPitch - d.y * 0.0032f, -1.5f, 1.5f);
-        }
-        Vec3 fwd = Forward();
-        Vec3 right = fwd.Cross({ 0, 1, 0 }).Normalized();
-        Vec3 move{};
-        if (input.IsKeyDown(SDL_SCANCODE_W)) move = move + fwd;
-        if (input.IsKeyDown(SDL_SCANCODE_S)) move = move - fwd;
-        if (input.IsKeyDown(SDL_SCANCODE_D)) move = move + right;
-        if (input.IsKeyDown(SDL_SCANCODE_A)) move = move - right;
-        if (input.IsKeyDown(SDL_SCANCODE_SPACE) || input.IsKeyDown(SDL_SCANCODE_E)) move.y += 1;
-        if (input.IsKeyDown(SDL_SCANCODE_LCTRL) || input.IsKeyDown(SDL_SCANCODE_Q)) move.y -= 1;
-        f32 fSpeed = input.IsKeyDown(SDL_SCANCODE_LSHIFT) ? 18.0f : 6.0f;
-        if (move.Length() > 0.01f) pos = pos + move.Normalized() * (fSpeed * dt);
-    }
-};
+// D10: first-person PlayerController is the camera. A debug fly-cam returns
+// as a `tfc` toggle when someone needs it (post-slice).
 
 int main(int argc, char** argv)
 {
@@ -146,8 +117,9 @@ int main(int argc, char** argv)
         }
     }
 
-    FlyCamera camera;
-    bool bLookPrev = false;
+    PlayerController player;
+    player.Init();
+    SDL_SetWindowRelativeMouseMode(pWindow, true);   // FPS mouse capture; menus release it (D17)
     f64 secPrev = Time::NowSeconds();
 
     InputSystem& input = InputSystem::Get();
@@ -179,32 +151,34 @@ int main(int argc, char** argv)
         secPrev = secNow;
         if (g_secQuitAt > 0 && secNow >= g_secQuitAt) g_bQuitRequested.Store(1);
 
-        // Fly camera: WASD + space/ctrl, shift = fast, hold RMB to look.
-        bool bLook = input.IsMouseDown(2);
-        if (bLook != bLookPrev) {
-            SDL_SetWindowRelativeMouseMode(pWindow, bLook);
-            bLookPrev = bLook;
-        }
-        camera.Update(input, dt, bLook);
         if (input.WasMousePressed(0))
             Audio::Play2D("SourceAssets/Audio/ui_click.wav");
 
-        // World tick: teleports (coc), streaming ring, physics step.
+        // World tick: teleports (coc/doors), streaming ring, fades, physics.
         WorldDB& world = WorldDB::Get();
         Vec3 teleportPos;
-        if (world.ConsumeTeleport(teleportPos))
-            camera.pos = teleportPos + Vec3{ 0, 2.5f, 8.0f };   // fly-cam offset; player controller lands at D10
-        world.UpdateStreaming(camera.pos);
+        f32 radTeleportYaw = 0;
+        if (world.ConsumeTeleport(teleportPos, &radTeleportYaw))
+            player.Teleport(teleportPos, radTeleportYaw);
+        world.UpdateStreaming(player.FeetPos());
+        world.UpdateTransition(dt);
         if (PhysicsWorld* pPhysics = world.ActivePhysics())
             pPhysics->Step(dt);
 
+        // Hold the player until the destination has collision — prevents
+        // falling through ground whose mesh is still streaming in.
+        bool bWorldSolid = world.ActivePhysics() && world.ActivePhysics()->BodyCount() > 0;
+        if (bWorldSolid && !world.IsTransitioning())
+            player.Update(input, world, dt);
+
         RenderSystem& render = RenderSystem::Get();
-        Mat44 matView = Mat44::LookAtRH(camera.pos, camera.pos + camera.Forward(), { 0, 1, 0 });
+        Mat44 matView = player.ViewMatrix();
         Mat44 matProj = Mat44::PerspectiveFovRH(RadFromDeg(70), f32(cxWindow) / f32(cyWindow), 0.1f, 300.0f);
         render.BeginFrame(matView, matProj, cxWindow, cyWindow);
-        render.SetFrameEnv(camera.pos,
+        render.SetFrameEnv(player.EyePos(),
                            { g_cvFogR.GetFloat(), g_cvFogG.GetFloat(), g_cvFogB.GetFloat() },
                            g_cvFogDensity.GetFloat());
+        render.SetFade(world.FadeAlpha());
         render.AddAxes({ 0, 0.02f, 0 }, 1.5f);
 
         if (hPipe.IsValid())

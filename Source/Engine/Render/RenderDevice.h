@@ -73,6 +73,7 @@ struct RenderFrame {
     Vec3  lightDir{ -0.5f, -1.0f, -0.3f };
     Vec3  lightColor{ 1.0f, 0.95f, 0.85f };
     Vec3  ambient{ 0.25f, 0.27f, 0.30f };
+    f32   fadeAlpha = 0;      // 0 = clear, 1 = fully black (door transitions, loading)
     TSpan<const DrawPacket> packets;
     TSpan<const DebugLineVert> debugLines;
 };

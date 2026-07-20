@@ -41,7 +41,10 @@ if(SDLRPG_WITH_OZZ)
     set(ozz_build_samples OFF CACHE BOOL "" FORCE)
     set(ozz_build_howtos  OFF CACHE BOOL "" FORCE)
     set(ozz_build_tests   OFF CACHE BOOL "" FORCE)
-    set(ozz_build_tools   ON  CACHE BOOL "" FORCE)   # gltf2ozz for the cook path
+    # Tools OFF: dump2ozz's own post-build validation step fails under our VS18
+    # setup (exit 9009). Runtime libs are all D13 needs at first; revisit the
+    # gltf2ozz cook tool at D13 (separate build dir or prebuilt release).
+    set(ozz_build_tools   OFF CACHE BOOL "" FORCE)
     FetchContent_Declare(ozz
         GIT_REPOSITORY https://github.com/guillaumeblanc/ozz-animation.git
         GIT_TAG        0.16.0

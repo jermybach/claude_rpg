@@ -49,6 +49,7 @@ void RenderSystem::BeginFrame(const Mat44& matView, const Mat44& matProj, u32 cx
     slot.cy = cyViewport;
     slot.lineVerts.Clear();    // keeps capacity — no per-frame allocs at steady state
     slot.packets.Clear();
+    slot.fadeAlpha = 0;
 }
 
 void RenderSystem::SetFrameEnv(Vec3 camPos, Vec3 fogColor, f32 fogDensity)
@@ -64,6 +65,12 @@ void RenderSystem::AddMesh(const DrawPacket& packet)
 {
     DEV_ASSERT(m_bBuilding, "AddMesh outside BeginFrame/EndFrame");
     m_aSlots[m_iWrite].packets.Add(packet);
+}
+
+void RenderSystem::SetFade(f32 fadeAlpha)
+{
+    DEV_ASSERT(m_bBuilding, "SetFade outside BeginFrame/EndFrame");
+    m_aSlots[m_iWrite].fadeAlpha = Clamp(fadeAlpha, 0.0f, 1.0f);
 }
 
 void RenderSystem::AddLine(Vec3 a, Vec3 b, u32 rgba)
@@ -131,6 +138,7 @@ void RenderSystem::RenderThreadMain(void* pCtx)
         frame.camPos = slot.camPos;
         frame.fogColor = slot.fogColor;
         frame.fogDensity = slot.fogDensity;
+        frame.fadeAlpha = slot.fadeAlpha;
         frame.packets = TSpan<const DrawPacket>(slot.packets.Data(), slot.packets.Count());
         frame.debugLines = TSpan<const DebugLineVert>(slot.lineVerts.Data(), slot.lineVerts.Count());
         self.m_pDevice->Submit(frame);

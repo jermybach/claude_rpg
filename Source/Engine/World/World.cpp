@@ -122,7 +122,7 @@ void WorldDB::SetActive(Worldspace* pWorldspace)
     LOG_INFO(World, "active worldspace: %s", m_pActive ? m_pActive->m_name.CStr() : "<none>");
 }
 
-bool WorldDB::Coc(Name cellEditorId)
+bool WorldDB::TeleportToCell(Name cellEditorId, Vec3 pos, f32 radYaw)
 {
     for (u32 iWs = 0; iWs < m_worldspaces.Count(); ++iWs) {
         Worldspace* pWs = m_worldspaces[iWs];
@@ -130,24 +130,82 @@ bool WorldDB::Coc(Name cellEditorId)
             Cell& cell = pWs->m_cells[i];
             if (cell.editorId != cellEditorId) continue;
             SetActive(pWs);
-            f32 fSize = pWs->m_fCellSize;
-            m_teleportPos = { (f32(cell.coord.x) + 0.5f) * fSize, 2.0f, (f32(cell.coord.y) + 0.5f) * fSize };
+            m_teleportPos = pos;
+            m_radTeleportYaw = radYaw;
             m_bTeleportPending = true;
+            return true;
+        }
+    }
+    LOG_WARN(World, "teleport: no cell named '%s'", cellEditorId.CStr());
+    return false;
+}
+
+bool WorldDB::Coc(Name cellEditorId)
+{
+    for (u32 iWs = 0; iWs < m_worldspaces.Count(); ++iWs) {
+        Worldspace* pWs = m_worldspaces[iWs];
+        for (u32 i = 0; i < pWs->m_cells.Count(); ++i) {
+            Cell& cell = pWs->m_cells[i];
+            if (cell.editorId != cellEditorId) continue;
+            f32 fSize = pWs->m_fCellSize;
+            Vec3 pos{ (f32(cell.coord.x) + 0.5f) * fSize, 2.0f, (f32(cell.coord.y) + 0.5f) * fSize };
             LOG_INFO(World, "coc %s -> %s (%d,%d)", cellEditorId.CStr(), pWs->m_name.CStr(),
                      cell.coord.x, cell.coord.y);
-            return true;
+            return TeleportToCell(cellEditorId, pos, 0);
         }
     }
     LOG_WARN(World, "coc: no cell named '%s'", cellEditorId.CStr());
     return false;
 }
 
-bool WorldDB::ConsumeTeleport(Vec3& outPos)
+bool WorldDB::ConsumeTeleport(Vec3& outPos, f32* pOutRadYaw)
 {
     if (!m_bTeleportPending) return false;
     outPos = m_teleportPos;
+    if (pOutRadYaw) *pOutRadYaw = m_radTeleportYaw;
     m_bTeleportPending = false;
     return true;
+}
+
+void WorldDB::Activate(Actor& actor)
+{
+    if (!actor.pUsable) return;
+    UsablePart& usable = *actor.pUsable;
+    if (usable.bTeleport) {
+        if (m_eTransition != ETransition::None) return;    // one door at a time
+        m_eTransition = ETransition::FadeOut;
+        m_transitionCell = usable.teleportCell;
+        m_transitionPos = usable.teleportPos;
+        m_degTransitionYaw = usable.degTeleportYaw;
+        LOG_INFO(World, "door -> %s", usable.teleportCell.CStr());
+    }
+    // TODO(D11): containers open loot UI, buttons fire events
+}
+
+void WorldDB::UpdateTransition(f32 secDt)
+{
+    switch (m_eTransition) {
+        case ETransition::FadeOut:
+            m_fFade += secDt / kSecFadeOut;
+            if (m_fFade >= 1.0f) {
+                m_fFade = 1.0f;
+                // At black: swap worldspace + queue the arrival teleport. The
+                // next UpdateStreaming (same frame, post-teleport) loads the
+                // destination — interiors load whole, so arrival is instant.
+                TeleportToCell(m_transitionCell, m_transitionPos, RadFromDeg(m_degTransitionYaw));
+                m_eTransition = ETransition::FadeIn;
+            }
+            break;
+        case ETransition::FadeIn:
+            m_fFade -= secDt / kSecFadeIn;
+            if (m_fFade <= 0.0f) {
+                m_fFade = 0.0f;
+                m_eTransition = ETransition::None;
+            }
+            break;
+        case ETransition::None:
+            break;
+    }
 }
 
 void WorldDB::LoadCell(Cell& cell)
@@ -212,7 +270,7 @@ void WorldDB::AttachPhysicsBodies()
             PhysBodyHandle hBody = pPhysics->AddStaticMesh(
                 TSpan<const Vec3>(mesh.collisionVerts.Data(), mesh.collisionVerts.Count()),
                 TSpan<const u32>(mesh.collisionIndices.Data(), mesh.collisionIndices.Count()),
-                pActor->xform, &mesh);
+                pActor->xform, &mesh, pActor);
             if (hBody.IsValid()) {
                 auto* pPart = MemNew<PhysicsPart>(EMemTag::Physics);
                 pPart->hBody = hBody;
