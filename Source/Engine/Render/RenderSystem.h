@@ -26,8 +26,15 @@ public:
     bool Init(void* hwnd, u32 cx, u32 cy);
     void Shutdown();
 
+    // Resource creation passthrough. ID3D11Device is free-threaded, so scene
+    // setup on the sim thread is safe; per-frame creation belongs to the
+    // upload queue (TODO D6).
+    IRenderDevice* Device() { return m_pDevice; }
+
     // -- sim thread only --
     void BeginFrame(const Mat44& matView, const Mat44& matProj, u32 cxViewport, u32 cyViewport);
+    void SetFrameEnv(Vec3 camPos, Vec3 fogColor, f32 fogDensity);
+    void AddMesh(const DrawPacket& packet);
     void AddLine(Vec3 a, Vec3 b, u32 rgba);
     void AddWireBox(const Mat44& xform, Vec3 halfExtents, u32 rgba);
     void AddAxes(Vec3 origin, f32 fLength);
@@ -40,6 +47,10 @@ private:
     struct FrameSlot {
         Mat44 matView, matProj;
         u32   cx = 0, cy = 0;
+        Vec3  camPos;
+        Vec3  fogColor{ 0.09f, 0.105f, 0.13f };
+        f32   fogDensity = 0;
+        TArray<DrawPacket> packets;
         TArray<DebugLineVert> lineVerts;
     };
 

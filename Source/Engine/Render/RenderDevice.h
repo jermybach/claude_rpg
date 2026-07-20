@@ -20,12 +20,23 @@ struct ShaderHandle   { u32 v = 0; bool IsValid() const { return v != 0; } };
 struct PipelineHandle { u32 v = 0; bool IsValid() const { return v != 0; } };
 
 enum class EBufferKind : u8 { Vertex, Index, Constant };
-struct BufferDesc  { EBufferKind eKind; u32 cb; bool bDynamic; };
-struct TextureDesc { u32 cx, cy, cMips; /* TODO(D6): format enum */ };
+struct BufferDesc  { EBufferKind eKind = EBufferKind::Vertex; u32 cb = 0; bool bDynamic = false; };
+struct TextureDesc { u32 cx = 0, cy = 0, cMips = 1; };   // RGBA8; format enum TODO(D6) with dds/blocked formats
 struct ShaderBlob  { TSpan<const u8> dxbc; };
+
+// Fixed vertex layouts v1 — data-driven layouts are anti-scope for the slice.
+enum class EVertexLayout : u8 { Mesh, DebugLine };
+
+struct MeshVert {
+    Vec3 pos;
+    Vec3 normal;
+    Vec2 uv;
+};
+
 struct PipelineDesc {
-    ShaderHandle hVs, hPs;
-    // TODO(D5): vertex layout, blend/depth/raster state enums
+    ShaderHandle  hShader;
+    EVertexLayout eLayout = EVertexLayout::Mesh;
+    // TODO(D6): blend/depth/raster state enums (alpha-test, transparent passes)
 };
 
 struct DrawPacket {
@@ -48,13 +59,19 @@ inline constexpr u32 RGBA(u8 r, u8 g, u8 b, u8 a = 255)
 }
 
 // Built on the sim thread, consumed by the render thread. POD + spans into
-// the owning frame slot — nothing here allocates.
+// the owning frame slot — nothing here allocates. Fog/light values are filled
+// sim-side (from cvars/world) so the device never reads game state.
 struct RenderFrame {
     Mat44 matView;
     Mat44 matProj;
     u32   cxViewport = 0;     // current window client size; device resizes when it differs
     u32   cyViewport = 0;
-    // TODO(D5): light list, fog params (from r_fog* cvars)
+    Vec3  camPos;
+    Vec3  fogColor{ 0.09f, 0.105f, 0.13f };   // doubles as the clear color
+    f32   fogDensity = 0.0f;
+    Vec3  lightDir{ -0.5f, -1.0f, -0.3f };
+    Vec3  lightColor{ 1.0f, 0.95f, 0.85f };
+    Vec3  ambient{ 0.25f, 0.27f, 0.30f };
     TSpan<const DrawPacket> packets;
     TSpan<const DebugLineVert> debugLines;
 };
