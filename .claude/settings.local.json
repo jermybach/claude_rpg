@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:box2d.org)",
+      "WebFetch(domain:github.com)"
+    ]
+  }
+}

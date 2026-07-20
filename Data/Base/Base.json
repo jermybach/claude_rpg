@@ -1,0 +1,60 @@
+{
+  "file": "Base.json",
+  "comment": "Base game records. localId is hex, unique within this file, assigned by the editor (never reused). Schema per docs/03 §7 + docs/07 §F — split into per-category files (items.json, actors.json, ...) once ModDB lands (D7); single file keeps the D7 fixture simple.",
+  "records": [
+    {
+      "localId": "000001",
+      "type": "Weapon",
+      "version": 1,
+      "editorId": "WpnPipePistol",
+      "name": "Pipe Pistol",
+      "damage": 8,
+      "damageType": "kinetic",
+      "bHitscan": true,
+      "rpm": 160,
+      "value": 35,
+      "cbWeight": 2,
+      "ammo": "ItmAmmo9mm",
+      "meta": {}
+    },
+    {
+      "localId": "000002",
+      "type": "Item",
+      "version": 1,
+      "editorId": "ItmStimpack",
+      "name": "Stimpack",
+      "value": 25,
+      "cbWeight": 0,
+      "onUse": { "heal": 35 },
+      "meta": {}
+    },
+    {
+      "localId": "000003",
+      "type": "Item",
+      "version": 1,
+      "editorId": "ItemWaterChip",
+      "name": "Water Chip",
+      "value": 0,
+      "cbWeight": 1,
+      "bQuestItem": true,
+      "meta": {}
+    },
+    {
+      "localId": "000010",
+      "type": "Faction",
+      "version": 1,
+      "editorId": "FacTown",
+      "name": "Dusthaven",
+      "relations": [ { "faction": "FacRaiders", "disposition": -100 } ]
+    },
+    {
+      "localId": "000020",
+      "type": "Static",
+      "version": 1,
+      "editorId": "StcCrateWood",
+      "name": "Wooden Crate",
+      "mesh": "Meshes/crate_wood.gltf",
+      "bCollision": true
+    }
+  ]
+}

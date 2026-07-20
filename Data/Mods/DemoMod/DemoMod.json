@@ -1,0 +1,35 @@
+{
+  "file": "DemoMod.json",
+  "comment": "Demo mod exercising all three layering behaviors (docs/03 §7.2): whole-record OVERRIDE (last write wins), NEW record in this file's slot, and DELETE tombstone.",
+  "records": [
+    {
+      "override": "Base.json|000001",
+      "type": "Weapon",
+      "version": 1,
+      "editorId": "WpnPipePistol",
+      "name": "Polished Pipe Pistol",
+      "damage": 11,
+      "damageType": "kinetic",
+      "bHitscan": true,
+      "rpm": 160,
+      "value": 60,
+      "cbWeight": 2,
+      "ammo": "ItmAmmo9mm",
+      "meta": { "modifier": "Polished" }
+    },
+    {
+      "localId": "000001",
+      "type": "Item",
+      "version": 1,
+      "editorId": "ItmLuckyCap",
+      "name": "Lucky Bottlecap",
+      "value": 500,
+      "cbWeight": 0,
+      "meta": { "lore": "It winked at you." }
+    },
+    {
+      "override": "Base.json|000020",
+      "deleted": true
+    }
+  ]
+}

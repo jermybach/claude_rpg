@@ -1,0 +1,7 @@
+build/
+out/
+.vs/
+.vscode/
+Data/Cooked/
+*.user
+imgui.ini

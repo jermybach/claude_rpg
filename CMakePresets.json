@@ -1,0 +1,19 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "windows",
+            "displayName": "Windows x64 (VS)",
+            "generator": "Visual Studio 18 2026",
+            "architecture": { "value": "x64", "strategy": "set" },
+            "binaryDir": "${sourceDir}/build/windows"
+        }
+    ],
+    "buildPresets": [
+        { "name": "windows-debug",   "configurePreset": "windows", "configuration": "Debug" },
+        { "name": "windows-release", "configurePreset": "windows", "configuration": "RelWithDebInfo" }
+    ],
+    "testPresets": [
+        { "name": "windows-debug", "configurePreset": "windows", "configuration": "Debug" }
+    ]
+}
