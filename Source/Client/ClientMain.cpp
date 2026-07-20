@@ -2,16 +2,20 @@
 #include "Core/Memory/Memory.h"
 #include "Core/Containers/TAtomic.h"
 #include "Core/Platform/FileSystem.h"
+#include "Core/Platform/Time.h"
 #include "Engine/Console/Console.h"
 #include "Engine/Data/ModDB.h"
 #include "Engine/Input/Input.h"
+#include "Engine/Render/RenderSystem.h"
 
 #ifdef SDLRPG_HAS_SDL
 #include <SDL3/SDL.h>
 #endif
 
+#include <cstdlib>
+
 // Client entry point. TODO ROADMAP (Client):
-//  - [D4]  IRenderDevice::CreateD3D11(hwnd) + render thread + clear/lines
+//  - [D5]  slang-cooked shaders + textured lit mesh replace the wireframe scene
 //  - [D6]  GameState stack (MainMenu/Loading/Playing/Paused) replaces this loop
 //  - [D8]  `coc` lands: -console commands queue until world systems are up
 //  - [D12] quicksave F5 / quickload F9
@@ -19,10 +23,17 @@
 // Run from the repo root so Data/ resolves (VS debugger workdir is preset).
 
 static TAtomic<i32> g_bQuitRequested;
+static f64 g_secQuitAt = 0;    // smoke runs: quit_after <sec>
 
 CONCOMMAND(Cmd_Quit, "quit", "Exit to desktop")
 {
     g_bQuitRequested.Store(1);
+}
+
+CONCOMMAND(Cmd_QuitAfter, "quit_after", "Exit after N seconds (smoke tests): quit_after 4")
+{
+    if (args.Count() < 1) { LOG_WARN(Console, "usage: quit_after <seconds>"); return; }
+    g_secQuitAt = Time::NowSeconds() + strtod(String(args[0]).CStr(), nullptr);
 }
 
 int main(int argc, char** argv)
@@ -53,6 +64,14 @@ int main(int argc, char** argv)
         return 1;
     }
 
+    u32 cxWindow = 1600, cyWindow = 900;
+    void* hwnd = SDL_GetPointerProperty(SDL_GetWindowProperties(pWindow),
+                                        SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr);
+    if (!hwnd || !RenderSystem::Get().Init(hwnd, cxWindow, cyWindow)) {
+        LOG_ERROR(Core, "renderer init failed");
+        return 1;
+    }
+
     InputSystem& input = InputSystem::Get();
     while (!g_bQuitRequested.Load()) {
         input.BeginFrame();
@@ -69,12 +88,34 @@ int main(int argc, char** argv)
                 case SDL_EVENT_MOUSE_BUTTON_UP:   input.OnMouseButton(ev.button.button - 1, false); break;
                 case SDL_EVENT_MOUSE_MOTION:    input.OnMouseMotion(ev.motion.xrel, ev.motion.yrel); break;
                 case SDL_EVENT_MOUSE_WHEEL:     input.OnMouseWheel(ev.wheel.y); break;
+                case SDL_EVENT_WINDOW_RESIZED:
+                    cxWindow = u32(Max(ev.window.data1, 1));
+                    cyWindow = u32(Max(ev.window.data2, 1));
+                    break;
                 default: break;
             }
         }
-        SDL_Delay(1);   // TODO(D4): replaced by render-thread present pacing
+
+        f64 secNow = Time::NowSeconds();
+        if (g_secQuitAt > 0 && secNow >= g_secQuitAt) g_bQuitRequested.Store(1);
+
+        // D4 bring-up scene: grid + axes + spinning wireframe cube. The
+        // GameState stack replaces this at D6.
+        RenderSystem& render = RenderSystem::Get();
+        Mat44 matView = Mat44::LookAtRH({ 4.0f, 3.0f, 6.0f }, { 0, 0.8f, 0 }, { 0, 1, 0 });
+        Mat44 matProj = Mat44::PerspectiveFovRH(RadFromDeg(60), f32(cxWindow) / f32(cyWindow), 0.1f, 200.0f);
+        render.BeginFrame(matView, matProj, cxWindow, cyWindow);
+        render.AddGridXZ(1.0f, 8, RGBA(70, 78, 90));
+        render.AddAxes({ 0, 0.005f, 0 }, 1.5f);
+        Transform xformCube;
+        xformCube.pos = { 0, 1.0f, 0 };
+        xformCube.rot = Quat::FromAxisAngle({ 0, 1, 0 }, f32(secNow) * 0.9f)
+                      * Quat::FromAxisAngle({ 1, 0, 0 }, f32(secNow) * 0.35f);
+        render.AddWireBox(Mat44::FromTransform(xformCube), { 0.7f, 0.7f, 0.7f }, RGBA(235, 160, 60));
+        render.EndFrame();      // vsync present paces the loop
     }
 
+    RenderSystem::Get().Shutdown();
     SDL_DestroyWindow(pWindow);
     SDL_Quit();
 #else
