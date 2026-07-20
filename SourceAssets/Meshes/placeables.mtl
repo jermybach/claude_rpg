@@ -1,0 +1,3 @@
+newmtl DevGrid
+Kd 1 1 1
+map_Kd ../Textures/dev_grid.png

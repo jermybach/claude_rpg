@@ -1,2 +1,3 @@
 Base.json
+WorldTest.json
 DemoMod.json

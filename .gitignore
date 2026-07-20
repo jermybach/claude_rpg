@@ -5,3 +5,4 @@ out/
 Data/Cooked/
 *.user
 imgui.ini
+user.cfg

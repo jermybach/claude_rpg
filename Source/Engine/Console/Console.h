@@ -91,4 +91,8 @@ namespace Console {
     ConVar* FindVar(StringView svName);
     ConCommand* FindCommand(StringView svName);
     void PrintHelp();       // lists everything registered
+
+    // Config files: line-oriented, '#'/'//' comments. user.cfg holds Archive cvars.
+    bool ExecFile(StringView svPath);
+    bool SaveArchive(StringView svPath);
 }

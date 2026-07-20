@@ -26,6 +26,7 @@ enum EActorFlags : u32 {
     kActorFlagDead       = 1 << 0,
     kActorFlagPersistent = 1 << 1,   // exists while cell unloaded (quest NPCs, doors, vendors)
     kActorFlagQuestItem  = 1 << 2,
+    kActorFlagCollision  = 1 << 3,   // wants a static body once its mesh is Ready
 };
 
 struct RenderPart; struct AnimPart; struct PhysicsPart; struct AIPart;
